@@ -186,7 +186,7 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
             value={metrics.totalRevenue}
             change={metrics.revenueGrowth}
             trend={metrics.revenueGrowth > 0 ? 'up' : 'down'}
-            prefix="$"
+            prefix="₹"
             icon={<DollarSignIcon className="w-6 h-6" />}
           />
           <MetricCard
@@ -201,7 +201,7 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
             value={metrics.avgOrderValue.toFixed(2)}
             change={metrics.aovGrowth}
             trend={metrics.aovGrowth > 0 ? 'up' : 'down'}
-            prefix="$"
+            prefix="₹"
             icon={<TrendingUpIcon className="w-6 h-6" />}
           />
           <MetricCard
@@ -245,7 +245,11 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
                       backgroundColor: 'hsl(var(--background))', 
                       border: '1px solid hsl(var(--border))', 
                       borderRadius: '8px' 
-                    }} 
+                    }}
+                    formatter={(value, name) => [
+                      name === 'revenue' ? `₹${value.toLocaleString('en-IN')}` : value,
+                      name === 'revenue' ? 'Revenue' : name
+                    ]}
                   />
                   <Area 
                     type="monotone" 
@@ -298,7 +302,11 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
                       backgroundColor: 'hsl(var(--background))', 
                       border: '1px solid hsl(var(--border))', 
                       borderRadius: '8px' 
-                    }} 
+                    }}
+                    formatter={(value, name) => [
+                      name === 'revenue' ? `₹${value.toLocaleString('en-IN')}` : value,
+                      name === 'revenue' ? 'Revenue' : name
+                    ]}
                   />
                   <Bar dataKey="revenue" fill="#10b981" radius={[0, 4, 4, 0]} />
                 </BarChart>
@@ -321,7 +329,9 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
                       <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
                     ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip 
+                    formatter={(value, name) => [`₹${value.toLocaleString('en-IN')}`, name]}
+                  />
                 </PieChart>
               </ResponsiveContainer>
             </Card>
@@ -352,7 +362,7 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
                 <div className="space-y-3">
                   <div>
                     <p className="text-sm text-muted-foreground">Revenue</p>
-                    <p className="text-lg font-semibold">${insight.total_revenue.toLocaleString()}</p>
+                    <p className="text-lg font-semibold">₹{insight.total_revenue.toLocaleString('en-IN')}</p>
                   </div>
                   
                   <div>
