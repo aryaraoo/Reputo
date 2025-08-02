@@ -84,11 +84,13 @@ export default {
 				'gradient-primary': 'var(--gradient-primary)',
 				'gradient-card': 'var(--gradient-card)',
 				'gradient-success': 'var(--gradient-success)',
+				'gradient-purple': 'var(--gradient-purple)',
 			},
 			boxShadow: {
 				'elegant': 'var(--shadow-elegant)',
 				'card': 'var(--shadow-card)',
 				'glow': 'var(--shadow-glow)',
+				'purple': 'var(--shadow-purple)',
 			},
 			transitionTimingFunction: {
 				'smooth': 'var(--transition-smooth)',

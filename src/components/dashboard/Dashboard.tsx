@@ -4,7 +4,9 @@ import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MetricCard } from './MetricCard';
 import { DataUploader } from '../upload/DataUploader';
+import { FloatingChatBot } from '@/components/chat/FloatingChatBot';
 import { DataProcessor, PythonIntegration } from '@/lib/dataProcessing';
+import { SupabaseService } from '@/components/database/SupabaseService';
 import { OrderData, MonthlyInsight } from '@/types/business';
 import { 
   DollarSignIcon, 
@@ -35,6 +37,36 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
     // Generate insights
     const monthlyInsights = DataProcessor.generateMonthlyInsights(newOrders);
     setInsights(monthlyInsights);
+    
+    // Store data in Supabase
+    try {
+      const currentDate = new Date();
+      const month = currentDate.getMonth() + 1;
+      const year = currentDate.getFullYear();
+      const datasetName = `Business Data ${month}/${year}`;
+      
+      const result = await SupabaseService.storeBusinessDataset(
+        datasetName,
+        month,
+        year,
+        newOrders,
+        monthlyInsights,
+        { 
+          revenue_growth: 0, 
+          order_frequency: 0, 
+          customer_retention: 0, 
+          seasonal_patterns: [], 
+          improvement_areas: [], 
+          performance_score: 0 
+        }
+      );
+      
+      if (result.success) {
+        console.log('Data successfully stored in Supabase:', result.datasetId);
+      }
+    } catch (error) {
+      console.error('Error storing data in Supabase:', error);
+    }
     
     // Simulate Python analytics
     const pythonResults = await PythonIntegration.simulatePythonAnalytics(newOrders);
@@ -111,11 +143,11 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
           transition={{ duration: 0.6 }}
           className="text-center mb-8"
         >
-          <h1 className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
-            Reputo Business Intelligence
+        <h1 className="text-4xl font-bold bg-gradient-purple bg-clip-text text-transparent mb-2">
+            🚀 Reputo Business Intelligence Hub
           </h1>
           <p className="text-xl text-muted-foreground">
-            Transform your sales data into actionable business insights
+            Transform your business data into actionable insights with AI-powered analytics
           </p>
         </motion.div>
 
@@ -168,7 +200,7 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
         transition={{ duration: 0.6 }}
         className="mb-8"
       >
-        <h1 className="text-3xl font-bold mb-2">Business Intelligence Dashboard</h1>
+        <h1 className="text-3xl font-bold bg-gradient-purple bg-clip-text text-transparent mb-2">📊 Business Intelligence Dashboard</h1>
         <p className="text-muted-foreground">
           {orders.length.toLocaleString()} orders analyzed • {insights.length} months of data
         </p>
@@ -233,8 +265,8 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
                 <AreaChart data={chartData}>
                   <defs>
                     <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
@@ -254,9 +286,9 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
                   <Area 
                     type="monotone" 
                     dataKey="revenue" 
-                    stroke="#10b981" 
+                    stroke="hsl(var(--primary))" 
                     fillOpacity={1} 
-                    fill="url(#revenueGradient)" 
+                    fill="url(#revenueGradient)"
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -276,7 +308,7 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
                       borderRadius: '8px' 
                     }} 
                   />
-                  <Bar dataKey="orders" fill="#10b981" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="orders" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </Card>
@@ -308,7 +340,7 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
                       name === 'revenue' ? 'Revenue' : name
                     ]}
                   />
-                  <Bar dataKey="revenue" fill="#10b981" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </Card>
@@ -455,6 +487,9 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
           </motion.div>
         </TabsContent>
       </Tabs>
+      
+      {/* Floating AI Chat Bot */}
+      <FloatingChatBot />
     </div>
   );
 };
