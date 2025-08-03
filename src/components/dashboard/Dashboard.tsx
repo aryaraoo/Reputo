@@ -2,7 +2,10 @@ import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 import { MetricCard } from './MetricCard';
+import { BusinessInsights } from './BusinessInsights';
+import { InteractiveCharts } from './InteractiveCharts';
 import { DataUploader } from '../upload/DataUploader';
 import { FloatingChatBot } from '@/components/chat/FloatingChatBot';
 import { DataProcessor, PythonIntegration } from '@/lib/dataProcessing';
@@ -15,9 +18,11 @@ import {
   UsersIcon,
   BarChart3Icon,
   BrainIcon,
-  CodeIcon
+  CodeIcon,
+  SparklesIcon,
+  RocketIcon,
+  StarIcon
 } from 'lucide-react';
-import { LineChart, Line, AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 interface DashboardProps {
   className?: string;
@@ -143,12 +148,44 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
           transition={{ duration: 0.6 }}
           className="text-center mb-8"
         >
-        <h1 className="text-4xl font-bold bg-gradient-purple bg-clip-text text-transparent mb-2">
-            🚀 Reputo Business Intelligence Hub
-          </h1>
-          <p className="text-xl text-muted-foreground">
-            Transform your business data into actionable insights with AI-powered analytics
-          </p>
+        <div className="flex items-center justify-center space-x-3 mb-4">
+            <motion.div
+              className="p-3 bg-gradient-to-br from-primary/20 to-purple-500/20 rounded-xl"
+              animate={{ rotate: [0, 5, -5, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <RocketIcon className="w-8 h-8 text-primary" />
+            </motion.div>
+            <h1 className="text-5xl font-bold bg-gradient-purple bg-clip-text text-transparent">
+              Reputo AI
+            </h1>
+            <motion.div
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            >
+              <SparklesIcon className="w-8 h-8 text-primary" />
+            </motion.div>
+          </div>
+          <motion.p 
+            className="text-2xl text-muted-foreground mb-2"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+          >
+            Transform Your Business with AI-Powered Intelligence
+          </motion.p>
+          <div className="flex items-center justify-center space-x-2">
+            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
+              <StarIcon className="w-3 h-3 mr-1" />
+              Enterprise Grade
+            </Badge>
+            <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/30">
+              Real-time Analytics
+            </Badge>
+            <Badge variant="outline" className="bg-purple-500/10 text-purple-400 border-purple-500/30">
+              AI-Powered
+            </Badge>
+          </div>
         </motion.div>
 
         <motion.div
@@ -200,10 +237,38 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
         transition={{ duration: 0.6 }}
         className="mb-8"
       >
-        <h1 className="text-3xl font-bold bg-gradient-purple bg-clip-text text-transparent mb-2">📊 Business Intelligence Dashboard</h1>
-        <p className="text-muted-foreground">
-          {orders.length.toLocaleString()} orders analyzed • {insights.length} months of data
-        </p>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <motion.div
+              className="p-3 bg-gradient-to-br from-primary/20 to-purple-500/20 rounded-xl"
+              whileHover={{ scale: 1.1, rotate: 5 }}
+            >
+              <BarChart3Icon className="w-8 h-8 text-primary" />
+            </motion.div>
+            <div>
+              <h1 className="text-4xl font-bold bg-gradient-purple bg-clip-text text-transparent">
+                Your Business Command Center
+              </h1>
+              <div className="flex items-center space-x-4 mt-2">
+                <p className="text-muted-foreground">
+                  {orders.length.toLocaleString()} orders analyzed • {insights.length} months of intelligence
+                </p>
+                <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
+                  Live Data
+                </Badge>
+              </div>
+            </div>
+          </div>
+          <motion.div
+            className="floating-animation"
+            whileHover={{ scale: 1.05 }}
+          >
+            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 px-4 py-2">
+              <SparklesIcon className="w-4 h-4 mr-2" />
+              AI-Enhanced
+            </Badge>
+          </motion.div>
+        </div>
       </motion.div>
 
       {metrics && (
@@ -244,75 +309,62 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
         </motion.div>
       )}
 
-      <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="products">Products</TabsTrigger>
-          <TabsTrigger value="insights">AI Insights</TabsTrigger>
-          <TabsTrigger value="python">Python Analytics</TabsTrigger>
-        </TabsList>
+      <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-8">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+        >
+          <TabsList className="grid w-full grid-cols-5 h-14 p-1 bg-muted/50 backdrop-blur-sm rounded-xl">
+            <TabsTrigger 
+              value="overview" 
+              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg transition-all duration-300 rounded-lg"
+            >
+              <BarChart3Icon className="w-4 h-4 mr-2" />
+              Overview
+            </TabsTrigger>
+            <TabsTrigger 
+              value="charts"
+              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg transition-all duration-300 rounded-lg"
+            >
+              <TrendingUpIcon className="w-4 h-4 mr-2" />
+              Analytics
+            </TabsTrigger>
+            <TabsTrigger 
+              value="products"
+              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg transition-all duration-300 rounded-lg"
+            >
+              <ShoppingCartIcon className="w-4 h-4 mr-2" />
+              Products
+            </TabsTrigger>
+            <TabsTrigger 
+              value="insights"
+              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg transition-all duration-300 rounded-lg"
+            >
+              <BrainIcon className="w-4 h-4 mr-2" />
+              AI Insights
+            </TabsTrigger>
+            <TabsTrigger 
+              value="python"
+              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg transition-all duration-300 rounded-lg"
+            >
+              <CodeIcon className="w-4 h-4 mr-2" />
+              ML Analytics
+            </TabsTrigger>
+          </TabsList>
+        </motion.div>
 
-        <TabsContent value="overview" className="space-y-6">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="grid grid-cols-1 lg:grid-cols-2 gap-6"
-          >
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold mb-4">Revenue Trend</h3>
-              <ResponsiveContainer width="100%" height={300}>
-                <AreaChart data={chartData}>
-                  <defs>
-                    <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--background))', 
-                      border: '1px solid hsl(var(--border))', 
-                      borderRadius: '8px' 
-                    }}
-                    formatter={(value, name) => [
-                      name === 'revenue' ? `₹${value.toLocaleString('en-IN')}` : value,
-                      name === 'revenue' ? 'Revenue' : name
-                    ]}
-                  />
-                  <Area 
-                    type="monotone" 
-                    dataKey="revenue" 
-                    stroke="hsl(var(--primary))" 
-                    fillOpacity={1} 
-                    fill="url(#revenueGradient)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </Card>
+        <TabsContent value="overview" className="space-y-8">
+          <BusinessInsights 
+            revenue={metrics?.totalRevenue || 0}
+            orders={metrics?.totalOrders || 0}
+            products={metrics?.uniqueProducts || 0}
+            revenueGrowth={metrics?.revenueGrowth || 0}
+          />
+        </TabsContent>
 
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold mb-4">Order Volume</h3>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--background))', 
-                      border: '1px solid hsl(var(--border))', 
-                      borderRadius: '8px' 
-                    }} 
-                  />
-                  <Bar dataKey="orders" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </Card>
-          </motion.div>
+        <TabsContent value="charts" className="space-y-8">
+          <InteractiveCharts chartData={chartData} productData={productData} />
         </TabsContent>
 
         <TabsContent value="products" className="space-y-6">
@@ -320,52 +372,63 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+            className="space-y-6"
           >
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold mb-4">Top Products by Revenue</h3>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={productData} layout="horizontal">
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis type="number" />
-                  <YAxis dataKey="product" type="category" width={100} />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--background))', 
-                      border: '1px solid hsl(var(--border))', 
-                      borderRadius: '8px' 
-                    }}
-                    formatter={(value, name) => [
-                      name === 'revenue' ? `₹${value.toLocaleString('en-IN')}` : value,
-                      name === 'revenue' ? 'Revenue' : name
-                    ]}
-                  />
-                  <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </Card>
-
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold mb-4">Product Distribution</h3>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={productData.slice(0, 6)}
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={100}
-                    dataKey="revenue"
-                    label={({ product, percent }) => `${product} ${(percent * 100).toFixed(0)}%`}
+            {/* Product Performance Matrix */}
+            <Card className="premium-card p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-xl font-bold bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">
+                  Product Performance Matrix
+                </h3>
+                <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
+                  Top Performers
+                </Badge>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {productData.slice(0, 6).map((product, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    whileHover={{ y: -5, scale: 1.02 }}
+                    className="premium-card p-4 group"
                   >
-                    {productData.slice(0, 6).map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip 
-                    formatter={(value, name) => [`₹${value.toLocaleString('en-IN')}`, name]}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center space-x-2">
+                        <div 
+                          className="w-3 h-3 rounded-full"
+                          style={{ backgroundColor: colors[index % colors.length] }}
+                        />
+                        <span className="font-medium text-sm">{product.product}</span>
+                      </div>
+                      <Badge variant="outline" className="text-xs">
+                        #{index + 1}
+                      </Badge>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-xs text-muted-foreground">Revenue</span>
+                        <span className="text-sm font-bold">₹{product.revenue.toLocaleString('en-IN')}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-xs text-muted-foreground">Orders</span>
+                        <span className="text-sm font-medium">{product.count}</span>
+                      </div>
+                      <div className="w-full bg-muted/30 rounded-full h-2 overflow-hidden">
+                        <motion.div
+                          className="h-full bg-gradient-to-r from-primary to-purple-500 rounded-full"
+                          initial={{ width: 0 }}
+                          animate={{ width: `${Math.min((product.revenue / productData[0].revenue) * 100, 100)}%` }}
+                          transition={{ delay: 0.5 + index * 0.1, duration: 1 }}
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
             </Card>
           </motion.div>
         </TabsContent>
