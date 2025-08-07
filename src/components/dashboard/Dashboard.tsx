@@ -552,7 +552,13 @@ export const Dashboard = ({ className = '' }: DashboardProps) => {
       </Tabs>
       
       {/* Floating AI Chat Bot */}
-      <FloatingChatBot />
+        <EnhancedChat businessData={{
+          totalRevenue: metrics.totalRevenue,
+          totalOrders: metrics.totalOrders,
+          avgOrderValue: metrics.avgOrderValue,
+          topProducts: productData,
+          revenueGrowth: metrics.revenueGrowth
+        }} />
     </div>
   );
 };
