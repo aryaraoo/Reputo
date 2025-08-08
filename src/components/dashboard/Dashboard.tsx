@@ -11,6 +11,7 @@ import { FloatingChatBot } from '@/components/chat/FloatingChatBot';
 import { DataProcessor, PythonIntegration } from '@/lib/dataProcessing';
 import { SupabaseService } from '@/components/database/SupabaseService';
 import { OrderData, MonthlyInsight } from '@/types/business';
+import EnhancedChat from '@/components/enhanced/EnhancedChat';
 import { 
   DollarSignIcon, 
   TrendingUpIcon, 
