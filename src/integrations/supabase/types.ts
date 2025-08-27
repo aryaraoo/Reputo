@@ -7,7 +7,7 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "12.2.12 (cd3cf9e)"
@@ -17,33 +17,42 @@ export type Database = {
       ai_insights: {
         Row: {
           action_items: Json
+          category: string | null
           confidence: number
           created_at: string | null
           description: string
           id: string
           impact: string
+          priority: string | null
+          status: string | null
           title: string
           type: string
           user_id: string | null
         }
         Insert: {
           action_items: Json
+          category?: string | null
           confidence: number
           created_at?: string | null
           description: string
           id?: string
           impact: string
+          priority?: string | null
+          status?: string | null
           title: string
           type: string
           user_id?: string | null
         }
         Update: {
           action_items?: Json
+          category?: string | null
           confidence?: number
           created_at?: string | null
           description?: string
           id?: string
           impact?: string
+          priority?: string | null
+          status?: string | null
           title?: string
           type?: string
           user_id?: string | null
@@ -58,29 +67,96 @@ export type Database = {
           },
         ]
       }
+      business_metrics: {
+        Row: {
+          avg_order_value: number | null
+          created_at: string
+          customer_count: number | null
+          growth_percentage: number | null
+          id: string
+          insights: Json | null
+          month: number
+          orders_count: number | null
+          performance_score: number | null
+          recommendations: Json | null
+          revenue: number
+          top_product: string | null
+          updated_at: string
+          user_id: string
+          year: number
+        }
+        Insert: {
+          avg_order_value?: number | null
+          created_at?: string
+          customer_count?: number | null
+          growth_percentage?: number | null
+          id?: string
+          insights?: Json | null
+          month: number
+          orders_count?: number | null
+          performance_score?: number | null
+          recommendations?: Json | null
+          revenue?: number
+          top_product?: string | null
+          updated_at?: string
+          user_id: string
+          year: number
+        }
+        Update: {
+          avg_order_value?: number | null
+          created_at?: string
+          customer_count?: number | null
+          growth_percentage?: number | null
+          id?: string
+          insights?: Json | null
+          month?: number
+          orders_count?: number | null
+          performance_score?: number | null
+          recommendations?: Json | null
+          revenue?: number
+          top_product?: string | null
+          updated_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
+          conversation_id: string | null
           id: string
+          message_type: string | null
           sender: string
           text: string
           timestamp: string | null
           user_id: string | null
         }
         Insert: {
+          conversation_id?: string | null
           id?: string
+          message_type?: string | null
           sender: string
           text: string
           timestamp?: string | null
           user_id?: string | null
         }
         Update: {
+          conversation_id?: string | null
           id?: string
+          message_type?: string | null
           sender?: string
           text?: string
           timestamp?: string | null
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "chat_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "sales_conversations"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "chat_messages_user_id_fkey"
             columns: ["user_id"]
@@ -89,6 +165,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      companies: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          email: string
+          employee_count: number | null
+          id: string
+          industry: string | null
+          monthly_revenue: number | null
+          name: string
+          phone: string | null
+          status: string | null
+          subscription_plan: string | null
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          email: string
+          employee_count?: number | null
+          id?: string
+          industry?: string | null
+          monthly_revenue?: number | null
+          name: string
+          phone?: string | null
+          status?: string | null
+          subscription_plan?: string | null
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          email?: string
+          employee_count?: number | null
+          id?: string
+          industry?: string | null
+          monthly_revenue?: number | null
+          name?: string
+          phone?: string | null
+          status?: string | null
+          subscription_plan?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       order_data: {
         Row: {
@@ -145,26 +266,85 @@ export type Database = {
       }
       profiles: {
         Row: {
+          company_id: string | null
+          company_name: string | null
           created_at: string
           display_name: string | null
           id: string
+          monthly_limit: number | null
           role: string | null
+          subscription_plan: string | null
+          subscription_status: string | null
+          updated_at: string
+          usage_count: number | null
+          user_id: string
+          username: string | null
+        }
+        Insert: {
+          company_id?: string | null
+          company_name?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          monthly_limit?: number | null
+          role?: string | null
+          subscription_plan?: string | null
+          subscription_status?: string | null
+          updated_at?: string
+          usage_count?: number | null
+          user_id: string
+          username?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          company_name?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          monthly_limit?: number | null
+          role?: string | null
+          subscription_plan?: string | null
+          subscription_status?: string | null
+          updated_at?: string
+          usage_count?: number | null
+          user_id?: string
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_conversations: {
+        Row: {
+          conversation_type: string
+          created_at: string
+          id: string
+          status: string | null
+          title: string
           updated_at: string
           user_id: string
         }
         Insert: {
+          conversation_type: string
           created_at?: string
-          display_name?: string | null
           id?: string
-          role?: string | null
+          status?: string | null
+          title: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          conversation_type?: string
           created_at?: string
-          display_name?: string | null
           id?: string
-          role?: string | null
+          status?: string | null
+          title?: string
           updated_at?: string
           user_id?: string
         }
@@ -199,7 +379,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_admin: {
+        Args: { user_uuid: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
