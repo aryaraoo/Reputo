@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Dashboard } from '@/components/dashboard/Dashboard';
 import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { LogOut, Shield } from 'lucide-react';
 
 const Index = () => {
@@ -42,7 +43,7 @@ const Index = () => {
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <h1 className="text-xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-              Reputo AI
+              HomeCraft Analytics
             </h1>
             <span className="text-sm text-muted-foreground">
               Welcome, {profile?.display_name || user.email}
@@ -50,6 +51,10 @@ const Index = () => {
           </div>
           
           <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button variant="outline" onClick={() => navigate('/upload')}>
+              Upload Data
+            </Button>
             {profile?.role === 'admin' && (
               <Button variant="outline" onClick={() => navigate('/admin')}>
                 <Shield className="h-4 w-4 mr-2" />

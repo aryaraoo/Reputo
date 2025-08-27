@@ -36,6 +36,9 @@ export interface MonthlyInsight {
   recommendations: string[];
   ai_classification: 'excellent' | 'good' | 'average' | 'concerning' | 'critical';
   improvement_score: number;
+  title?: string;
+  description?: string;
+  category?: string;
 }
 
 export interface BusinessMetrics {

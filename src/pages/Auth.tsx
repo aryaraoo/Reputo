@@ -64,8 +64,8 @@ const Auth = () => {
     <div className="min-h-screen bg-gradient-primary flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold text-white">Welcome to Reputo AI</h1>
-          <p className="text-white/80">Your intelligent business analytics platform</p>
+          <h1 className="text-3xl font-bold text-white">HomeCraft Analytics</h1>
+          <p className="text-white/80">Empowering homemade product businesses with smart insights</p>
         </div>
 
         <Card className="premium-card">
@@ -123,27 +123,6 @@ const Auth = () => {
                   </Button>
                 </form>
 
-                <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground text-center">Quick Login Options:</p>
-                  <div className="grid grid-cols-1 gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={() => handleQuickLogin('admin@gmail.com', 'Admin@123')}
-                      disabled={isLoading}
-                      className="text-sm"
-                    >
-                      Admin Login
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => handleQuickLogin('demo@gmail.com', 'Demo@user123')}
-                      disabled={isLoading}
-                      className="text-sm"
-                    >
-                      Demo User Login
-                    </Button>
-                  </div>
-                </div>
               </TabsContent>
               
               <TabsContent value="signup" className="space-y-4">

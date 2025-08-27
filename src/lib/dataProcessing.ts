@@ -1,5 +1,5 @@
 import Papa from 'papaparse';
-import { OrderData, CSVValidationResult, MonthlyInsight, ProductInsight, TrendAnalysis } from '@/types/business';
+import { OrderData, CSVValidationResult, MonthlyInsight, ProductInsight, TrendAnalysis, BusinessMetrics } from '@/types/business';
 
 export class DataProcessor {
   static validateCSV(file: File): Promise<CSVValidationResult> {
@@ -80,6 +80,34 @@ export class DataProcessor {
         error: reject
       });
     });
+  }
+
+  static generateInsights(orders: OrderData[]): MonthlyInsight[] {
+    return this.generateMonthlyInsights(orders);
+  }
+
+  static calculateBusinessMetrics(orders: OrderData[], insights: MonthlyInsight[]): BusinessMetrics {
+    const totalRevenue = orders.reduce((sum, order) => sum + order.amount, 0);
+    const totalOrders = orders.length;
+    
+    // Calculate growth (simplified for demo)
+    const revenueGrowth = insights.length > 0 ? 
+      insights[insights.length - 1].improvement_score / 10 : 0;
+    
+    return {
+      revenue_growth: revenueGrowth,
+      order_frequency: totalOrders / 30, // Orders per day
+      customer_retention: 85, // Placeholder
+      seasonal_patterns: [
+        { month: 'December', pattern: 'Peak', intensity: 90 },
+        { month: 'January', pattern: 'Low', intensity: 40 },
+        { month: 'June', pattern: 'High', intensity: 75 }
+      ],
+      improvement_areas: insights.length > 0 ? 
+        insights[0].recommendations.slice(0, 3) : [],
+      performance_score: insights.length > 0 ? 
+        insights[insights.length - 1].improvement_score : 50
+    };
   }
 
   static generateMonthlyInsights(orders: OrderData[]): MonthlyInsight[] {
