@@ -8,55 +8,56 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* Light Theme - Default */
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Light Theme - Pastel Pink/Purple/Blue */
+    --background: 350 100% 98%;
+    --foreground: 330 15% 25%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 340 100% 99%;
+    --card-foreground: 330 15% 25%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 340 100% 99%;
+    --popover-foreground: 330 15% 25%;
 
-    --primary: 142 86% 28%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 320 60% 70%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 98%;
-    --secondary-foreground: 222.2 84% 4.9%;
+    --secondary: 300 30% 92%;
+    --secondary-foreground: 330 15% 25%;
 
-    --muted: 210 40% 98%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 300 30% 95%;
+    --muted-foreground: 330 15% 55%;
 
-    --accent: 210 40% 98%;
-    --accent-foreground: 222.2 84% 4.9%;
+    --accent: 260 40% 88%;
+    --accent-foreground: 330 15% 25%;
 
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 142 86% 28%;
+    --border: 320 25% 90%;
+    --input: 320 25% 88%;
+    --ring: 320 60% 70%;
 
-    --success: 142.1 76.2% 36.3%;
-    --success-foreground: 355.7 100% 97.3%;
+    --success: 140 50% 65%;
+    --success-foreground: 0 0% 100%;
     
-    --warning: 47.9 95.8% 53.1%;
-    --warning-foreground: 26 83.3% 14.1%;
+    --warning: 45 85% 70%;
+    --warning-foreground: 45 85% 15%;
     
-    --info: 217.2 91.2% 59.8%;
-    --info-foreground: 222.2 84% 4.9%;
+    --info: 210 60% 75%;
+    --info-foreground: 210 60% 15%;
 
-    /* Light theme gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(142 86% 28%), hsl(142 86% 35%));
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(210 40% 98%));
-    --gradient-success: linear-gradient(135deg, hsl(142.1 76.2% 36.3%), hsl(120 60% 50%));
-    --gradient-purple: linear-gradient(135deg, hsl(259 94% 51%), hsl(280 87% 65%));
+    /* Light theme gradients - Pastel Pink/Purple/Blue */
+    --gradient-primary: linear-gradient(135deg, hsl(320 60% 70%), hsl(300 50% 75%));
+    --gradient-card: linear-gradient(145deg, hsl(340 100% 99%), hsl(320 30% 95%));
+    --gradient-success: linear-gradient(135deg, hsl(140 50% 65%), hsl(160 40% 70%));
+    --gradient-purple: linear-gradient(135deg, hsl(280 70% 75%), hsl(260 60% 80%));
+    --gradient-blue-pink: linear-gradient(135deg, hsl(210 60% 80%), hsl(320 60% 80%));
     
-    /* Light theme shadows */
-    --shadow-elegant: 0 10px 30px -10px hsl(142 86% 28% / 0.15);
-    --shadow-card: 0 4px 12px -2px hsl(0 0% 0% / 0.08);
-    --shadow-glow: 0 0 40px hsl(142 86% 28% / 0.2);
-    --shadow-purple: 0 0 30px hsl(259 94% 51% / 0.3);
+    /* Light theme shadows - Soft pastels */
+    --shadow-elegant: 0 10px 30px -10px hsl(320 60% 70% / 0.2);
+    --shadow-card: 0 4px 12px -2px hsl(320 30% 50% / 0.1);
+    --shadow-glow: 0 0 40px hsl(320 60% 70% / 0.3);
+    --shadow-purple: 0 0 30px hsl(280 70% 75% / 0.4);
 
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
@@ -77,46 +78,47 @@ All colors MUST be HSL.
   }
 
   .dark {
-    /* Dark Theme */
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* Dark Theme - Deep pastels */
+    --background: 330 20% 8%;
+    --foreground: 320 20% 92%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 330 25% 10%;
+    --card-foreground: 320 20% 92%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 330 25% 10%;
+    --popover-foreground: 320 20% 92%;
 
-    --primary: 142 86% 28%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 320 60% 65%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 310 25% 15%;
+    --secondary-foreground: 320 20% 92%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 310 25% 15%;
+    --muted-foreground: 320 15% 70%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 280 30% 20%;
+    --accent-foreground: 320 20% 92%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 50%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 142 86% 28%;
+    --border: 320 25% 18%;
+    --input: 320 25% 18%;
+    --ring: 320 60% 65%;
 
-    /* Dark theme gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(142 86% 28%), hsl(142 86% 35%));
-    --gradient-card: linear-gradient(145deg, hsl(222.2 84% 4.9%), hsl(217.2 32.6% 17.5%));
-    --gradient-success: linear-gradient(135deg, hsl(142.1 76.2% 36.3%), hsl(120 60% 50%));
-    --gradient-purple: linear-gradient(135deg, hsl(259 94% 51%), hsl(280 87% 65%));
+    /* Dark theme gradients - Deep pastels */
+    --gradient-primary: linear-gradient(135deg, hsl(320 60% 65%), hsl(300 50% 70%));
+    --gradient-card: linear-gradient(145deg, hsl(330 25% 10%), hsl(320 20% 15%));
+    --gradient-success: linear-gradient(135deg, hsl(140 50% 60%), hsl(160 40% 65%));
+    --gradient-purple: linear-gradient(135deg, hsl(280 70% 70%), hsl(260 60% 75%));
+    --gradient-blue-pink: linear-gradient(135deg, hsl(210 60% 75%), hsl(320 60% 75%));
 
-    /* Dark theme shadows */
-    --shadow-elegant: 0 10px 30px -10px hsl(142 86% 28% / 0.3);
-    --shadow-card: 0 4px 12px -2px hsl(0 0% 0% / 0.5);
-    --shadow-glow: 0 0 40px hsl(142 86% 28% / 0.4);
-    --shadow-purple: 0 0 30px hsl(259 94% 51% / 0.5);
+    /* Dark theme shadows - Soft pastels */
+    --shadow-elegant: 0 10px 30px -10px hsl(320 60% 65% / 0.4);
+    --shadow-card: 0 4px 12px -2px hsl(0 0% 0% / 0.7);
+    --shadow-glow: 0 0 40px hsl(320 60% 65% / 0.5);
+    --shadow-purple: 0 0 30px hsl(280 70% 70% / 0.6);
 
     /* Dark theme sidebar */
     --sidebar-background: 240 5.9% 10%;

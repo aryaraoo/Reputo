@@ -162,7 +162,7 @@ const AdminDashboard = () => {
             <h1 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
               Admin Dashboard
             </h1>
-            <p className="text-muted-foreground">Manage your Reputo AI platform</p>
+            <p className="text-muted-foreground">Manage your HomeCraft Analytics platform</p>
           </div>
           <div className="flex items-center gap-4">
             <Badge variant="outline" className="bg-primary/10">
@@ -243,7 +243,7 @@ const AdminDashboard = () => {
               <CardHeader>
                 <CardTitle>Platform Overview</CardTitle>
                 <CardDescription>
-                  Key insights about your Reputo AI platform
+                  Key insights about your HomeCraft Analytics platform
                 </CardDescription>
               </CardHeader>
               <CardContent>
