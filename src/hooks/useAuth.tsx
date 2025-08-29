@@ -66,6 +66,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signIn = async (email: string, password: string) => {
     try {
+      // Email validation
+      const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+      if (!emailRegex.test(email)) {
+        toast({
+          title: "Invalid Email",
+          description: "Please enter a valid email address.",
+          variant: "destructive",
+        });
+        return { error: new Error("Invalid email format") };
+      }
+
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -97,6 +108,27 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signUp = async (email: string, password: string, metadata?: any) => {
     try {
+      // Email validation
+      const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+      if (!emailRegex.test(email)) {
+        toast({
+          title: "Invalid Email",
+          description: "Please enter a valid email address.",
+          variant: "destructive",
+        });
+        return { error: new Error("Invalid email format") };
+      }
+
+      // Password validation
+      if (password.length < 6) {
+        toast({
+          title: "Weak Password",
+          description: "Password must be at least 6 characters long.",
+          variant: "destructive",
+        });
+        return { error: new Error("Password too weak") };
+      }
+
       const redirectUrl = `${window.location.origin}/`;
       
       const { error } = await supabase.auth.signUp({

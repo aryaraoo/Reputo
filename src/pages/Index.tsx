@@ -16,8 +16,10 @@ const Index = () => {
   useEffect(() => {
     if (!loading && !user) {
       navigate('/auth');
+    } else if (!loading && user && profile?.role === 'admin' && user.email === 'admin@gmail.com') {
+      navigate('/admin');
     }
-  }, [user, loading, navigate]);
+  }, [user, loading, navigate, profile]);
   if (loading) {
     return <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
