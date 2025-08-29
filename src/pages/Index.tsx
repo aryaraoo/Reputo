@@ -40,7 +40,7 @@ const Index = () => {
       <div className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <h1 className="text-xl font-bold bg-gradient-primary bg-clip-text text-transparent">HomeCraft Analytics</h1>
+            <h1 className="text-xl font-bold bg-gradient-primary bg-clip-text text-transparent">REPUTO</h1>
             <span className="text-sm text-muted-foreground">
               Welcome, {profile?.display_name || user.email}
             </span>

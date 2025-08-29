@@ -52,7 +52,7 @@ const EnhancedChat = ({ businessData, className }: EnhancedChatProps) => {
     const welcomeMessage: ChatMessage = {
       id: crypto.randomUUID(),
       sender: 'assistant',
-      text: `Welcome to Reputo AI! I'm your business intelligence assistant. I can help you analyze your data, provide insights, and answer questions about your business performance. What would you like to know?`,
+      text: `Welcome to REPUTO AI! I'm your business intelligence assistant. I can help you analyze your data, provide insights, and answer questions about your business performance. What would you like to know?`,
       timestamp: new Date(),
       type: 'general'
     };
@@ -134,7 +134,7 @@ Business Context:
     try {
       // Prepare context for AI
       const businessContext = generateBusinessContext();
-      const systemPrompt = `You are Reputo AI, a business intelligence assistant. 
+      const systemPrompt = `You are REPUTO AI, a business intelligence assistant. 
 ${businessContext}
 
 User Question: ${userInput}

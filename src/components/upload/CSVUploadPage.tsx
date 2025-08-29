@@ -98,7 +98,7 @@ export const CSVUploadPage = () => {
             <div>
               <h1 className="text-3xl font-bold">Upload Your Sales Data</h1>
               <p className="text-muted-foreground">
-                Upload your homemade product sales CSV to get detailed analytics
+                Upload your business sales CSV to get detailed analytics with REPUTO
               </p>
             </div>
           </div>
@@ -187,7 +187,7 @@ export const CSVUploadPage = () => {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <p className="text-sm text-muted-foreground">
-                    Generated {processedInsights.length} insights for your homemade products
+                    Generated {processedInsights.length} insights for your business with REPUTO AI
                   </p>
                   <Badge variant="secondary">
                     Analysis Complete

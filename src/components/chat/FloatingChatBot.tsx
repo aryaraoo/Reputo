@@ -37,14 +37,14 @@ interface FloatingChatBotProps {
 
 const REPUTO_RESPONSES = {
   sales: [
-    "I can help you analyze your sales performance and identify growth opportunities.",
-    "Let's examine your conversion rates and suggest strategies to improve them.",
-    "Based on your data, I recommend focusing on your top-performing products.",
+    "I can help you analyze your sales performance and identify growth opportunities with REPUTO.",
+    "Let's examine your conversion rates and suggest strategies to improve them using REPUTO insights.",
+    "Based on your data, I recommend focusing on your top-performing products with REPUTO analytics.",
   ],
   marketing: [
-    "Your marketing ROI can be improved by targeting high-value customer segments.",
-    "Consider increasing investment in channels showing the best conversion rates.",
-    "Let's create a personalized marketing strategy based on your customer data.",
+    "Your marketing ROI can be improved by targeting high-value customer segments through REPUTO.",
+    "Consider increasing investment in channels showing the best conversion rates with REPUTO tracking.",
+    "Let's create a personalized marketing strategy based on your customer data using REPUTO AI.",
   ],
   analytics: [
     "I've detected some interesting patterns in your business data.",
@@ -72,7 +72,7 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
     {
       id: '1',
       type: 'reputo',
-      content: "Hello! I'm Reputo, your AI business intelligence assistant. I'm here to help you with sales training, marketing strategies, and data analysis. How can I assist you today?",
+      content: "Hello! I'm REPUTO, your AI business intelligence assistant. I'm here to help you with sales training, marketing strategies, and data analysis. How can I assist you today?",
       timestamp: new Date(),
       category: 'general'
     }
@@ -205,7 +205,7 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <h3 className="font-semibold text-sm">Reputo</h3>
+                    <h3 className="font-semibold text-sm">REPUTO</h3>
                     <p className="text-xs text-muted-foreground">AI Sales & Marketing Assistant</p>
                   </div>
                 </div>
@@ -320,7 +320,7 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
                       <Input
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        placeholder="Ask Reputo anything..."
+                        placeholder="Ask REPUTO anything..."
                         onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
                         className="flex-1"
                       />

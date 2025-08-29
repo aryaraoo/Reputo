@@ -64,8 +64,8 @@ const Auth = () => {
     <div className="min-h-screen bg-gradient-blue-pink flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <h1 className="text-4xl font-bold text-white">HomeCraft Analytics</h1>
-          <p className="text-white/90">Empowering homemade product businesses with smart insights</p>
+          <h1 className="text-4xl font-bold text-white">REPUTO</h1>
+          <p className="text-white/90">AI-Powered Business Intelligence Platform</p>
         </div>
 
         <Card className="premium-card">
