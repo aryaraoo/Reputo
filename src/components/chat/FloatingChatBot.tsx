@@ -83,12 +83,17 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
   };
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    // Only scroll if chat is open to prevent page scrolling
+    if (isOpen && !isMinimized) {
+      scrollToBottom();
+    }
+  }, [messages, isOpen, isMinimized]);
 
   const generateReputoResponse = (userMessage: string): Message => {
     let category: 'sales' | 'marketing' | 'analytics' | 'general' = 'general';

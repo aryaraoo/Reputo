@@ -11,7 +11,6 @@ import { FloatingChatBot } from '@/components/chat/FloatingChatBot';
 import { DataProcessor, PythonIntegration } from '@/lib/dataProcessing';
 import { SupabaseService } from '@/components/database/SupabaseService';
 import { OrderData, MonthlyInsight } from '@/types/business';
-import EnhancedChat from '@/components/enhanced/EnhancedChat';
 import { DollarSignIcon, TrendingUpIcon, ShoppingCartIcon, UsersIcon, BarChart3Icon, BrainIcon, CodeIcon, SparklesIcon, RocketIcon, StarIcon } from 'lucide-react';
 interface DashboardProps {
   className?: string;
@@ -487,13 +486,7 @@ export const Dashboard = ({
         </TabsContent>
       </Tabs>
       
-      {/* Floating AI Chat Bot */}
-        <EnhancedChat businessData={{
-      totalRevenue: metrics.totalRevenue,
-      totalOrders: metrics.totalOrders,
-      avgOrderValue: metrics.avgOrderValue,
-      topProducts: productData,
-      revenueGrowth: metrics.revenueGrowth
-    }} />
+      {/* Help Desk & Sales Training Bot */}
+        <FloatingChatBot />
     </div>;
 };
