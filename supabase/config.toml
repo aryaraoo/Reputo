@@ -40,3 +40,6 @@ enable_confirmations = false
 
 [functions.gemini-insights]
 verify_jwt = false
+
+[functions.ai-chat]
+verify_jwt = true

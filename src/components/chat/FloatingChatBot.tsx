@@ -7,6 +7,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 import {
   MessageCircle,
   X,
@@ -20,7 +24,14 @@ import {
   Lightbulb,
   BookOpen,
   ChevronUp,
-  Minimize2
+  Minimize2,
+  BarChart3,
+  PieChart,
+  Sparkles,
+  History,
+  Settings,
+  Download,
+  FileText
 } from 'lucide-react';
 
 interface Message {
@@ -28,59 +39,107 @@ interface Message {
   type: 'user' | 'reputo';
   content: string;
   timestamp: Date;
-  category?: 'sales' | 'marketing' | 'analytics' | 'general';
+  feature?: string;
+  conversationId?: string;
 }
 
 interface FloatingChatBotProps {
   className?: string;
+  businessData?: any;
 }
 
-const REPUTO_RESPONSES = {
-  sales: [
-    "I can help you analyze your sales performance and identify growth opportunities with REPUTO.",
-    "Let's examine your conversion rates and suggest strategies to improve them using REPUTO insights.",
-    "Based on your data, I recommend focusing on your top-performing products with REPUTO analytics.",
+const AI_FEATURES = [
+  { 
+    id: 'general', 
+    label: 'General Assistant', 
+    icon: Brain, 
+    description: 'General business intelligence and assistance',
+    color: 'bg-primary/10 text-primary border-primary/30'
+  },
+  { 
+    id: 'sales-training', 
+    label: 'Sales Training', 
+    icon: Target, 
+    description: 'Advanced sales techniques and strategies',
+    color: 'bg-blue-500/10 text-blue-400 border-blue-500/30'
+  },
+  { 
+    id: 'business-analysis', 
+    label: 'Business Analysis', 
+    icon: BarChart3, 
+    description: 'Data-driven business insights',
+    color: 'bg-green-500/10 text-green-400 border-green-500/30'
+  },
+  { 
+    id: 'marketing-advisor', 
+    label: 'Marketing Advisor', 
+    icon: TrendingUp, 
+    description: 'Marketing strategies and campaigns',
+    color: 'bg-purple-500/10 text-purple-400 border-purple-500/30'
+  },
+  { 
+    id: 'customer-insights', 
+    label: 'Customer Insights', 
+    icon: Users, 
+    description: 'Customer behavior and satisfaction',
+    color: 'bg-orange-500/10 text-orange-400 border-orange-500/30'
+  },
+];
+
+const QUICK_PROMPTS = {
+  'general': [
+    "What are my business opportunities?",
+    "How to improve overall performance?",
+    "Business growth strategies",
+    "Help me analyze my data"
   ],
-  marketing: [
-    "Your marketing ROI can be improved by targeting high-value customer segments through REPUTO.",
-    "Consider increasing investment in channels showing the best conversion rates with REPUTO tracking.",
-    "Let's create a personalized marketing strategy based on your customer data using REPUTO AI.",
+  'sales-training': [
+    "How can I improve my closing rate?",
+    "Best practices for cold calling",
+    "How to handle price objections?",
+    "Effective follow-up strategies"
   ],
-  analytics: [
-    "I've detected some interesting patterns in your business data.",
-    "Your quarterly growth shows promising trends in specific product categories.",
-    "Revenue optimization opportunities are available in underperforming segments.",
+  'business-analysis': [
+    "Analyze my current revenue trends",
+    "What are my top growth opportunities?",
+    "How to improve profit margins?",
+    "Customer retention strategies"
   ],
-  general: [
-    "How can I assist you with your business intelligence needs today?",
-    "I'm here to help you make data-driven decisions for your business.",
-    "What specific business metrics would you like to analyze?",
+  'marketing-advisor': [
+    "Create a marketing campaign strategy",
+    "How to improve conversion rates?",
+    "Best social media tactics",
+    "Email marketing optimization"
+  ],
+  'customer-insights': [
+    "How to improve customer satisfaction?",
+    "Identify customer churn risks",
+    "Customer feedback analysis",
+    "Loyalty program strategies"
   ]
 };
 
-const QUICK_ACTIONS = [
-  { label: "Sales Training", icon: Target, category: "sales" },
-  { label: "Marketing Tips", icon: TrendingUp, category: "marketing" },
-  { label: "Analytics Help", icon: Brain, category: "analytics" },
-  { label: "Growth Strategy", icon: Lightbulb, category: "general" },
-];
-
-export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) => {
+export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className, businessData }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [selectedFeature, setSelectedFeature] = useState<string>('general');
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
       type: 'reputo',
-      content: "Hello! I'm REPUTO, your AI business intelligence assistant. I'm here to help you with sales training, marketing strategies, and data analysis. How can I assist you today?",
+      content: "Hello! I'm REPUTO, your advanced AI business assistant. I specialize in sales training, business analysis, marketing strategies, and customer insights. Choose a feature to get started, or ask me anything!",
       timestamp: new Date(),
-      category: 'general'
+      feature: 'general'
     }
   ]);
   const [inputValue, setInputValue] = useState('');
   const [isRecording, setIsRecording] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [conversations, setConversations] = useState<any[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { user } = useAuth();
+  const { toast } = useToast();
 
   const scrollToBottom = () => {
     if (messagesEndRef.current) {
@@ -95,64 +154,151 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
     }
   }, [messages, isOpen, isMinimized]);
 
-  const generateReputoResponse = (userMessage: string): Message => {
-    let category: 'sales' | 'marketing' | 'analytics' | 'general' = 'general';
-    
-    if (userMessage.toLowerCase().includes('sales') || userMessage.toLowerCase().includes('sell')) {
-      category = 'sales';
-    } else if (userMessage.toLowerCase().includes('market') || userMessage.toLowerCase().includes('campaign')) {
-      category = 'marketing';
-    } else if (userMessage.toLowerCase().includes('data') || userMessage.toLowerCase().includes('analytic')) {
-      category = 'analytics';
+  // Load conversations when chat opens
+  useEffect(() => {
+    if (isOpen && user) {
+      loadConversations();
     }
+  }, [isOpen, user]);
 
-    const responses = REPUTO_RESPONSES[category];
-    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+  const loadConversations = async () => {
+    if (!user) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('chat_conversations')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('updated_at', { ascending: false })
+        .limit(10);
 
-    return {
-      id: Date.now().toString(),
-      type: 'reputo',
-      content: randomResponse,
-      timestamp: new Date(),
-      category
-    };
+      if (error) throw error;
+      setConversations(data || []);
+    } catch (error) {
+      console.error('Error loading conversations:', error);
+    }
   };
 
-  const handleSendMessage = () => {
-    if (!inputValue.trim()) return;
+  const sendMessageToAI = async (message: string, feature: string = selectedFeature) => {
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to use the AI chat features.",
+        variant: "destructive"
+      });
+      return null;
+    }
+
+    try {
+      setIsLoading(true);
+      
+      const { data, error } = await supabase.functions.invoke('ai-chat', {
+        body: {
+          message,
+          conversationId,
+          feature,
+          businessData,
+          userId: user.id
+        }
+      });
+
+      if (error) throw error;
+
+      return {
+        id: Date.now().toString(),
+        type: 'reputo' as const,
+        content: data.response,
+        timestamp: new Date(),
+        feature: data.feature,
+        conversationId: data.conversationId
+      };
+    } catch (error) {
+      console.error('Error sending message to AI:', error);
+      toast({
+        title: "AI Error",
+        description: "Failed to get AI response. Please try again.",
+        variant: "destructive"
+      });
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSendMessage = async () => {
+    if (!inputValue.trim() || isLoading) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
       type: 'user',
       content: inputValue,
-      timestamp: new Date()
+      timestamp: new Date(),
+      feature: selectedFeature
     };
 
+    const currentMessage = inputValue;
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
-    setIsTyping(true);
 
-    // Simulate AI response delay
-    setTimeout(() => {
-      const reputoResponse = generateReputoResponse(inputValue);
-      setMessages(prev => [...prev, reputoResponse]);
-      setIsTyping(false);
-    }, 1500);
+    // Get AI response
+    const aiMessage = await sendMessageToAI(currentMessage, selectedFeature);
+    if (aiMessage) {
+      setMessages(prev => [...prev, aiMessage]);
+      if (aiMessage.conversationId && !conversationId) {
+        setConversationId(aiMessage.conversationId);
+      }
+      await loadConversations(); // Refresh conversation list
+    }
   };
 
-  const handleQuickAction = (category: string) => {
-    const responses = REPUTO_RESPONSES[category as keyof typeof REPUTO_RESPONSES];
-    const response = responses[Math.floor(Math.random() * responses.length)];
-    
-    const reputoMessage: Message = {
-      id: Date.now().toString(),
-      type: 'reputo',
-      content: response,
-      timestamp: new Date(),
-      category: category as any
-    };
+  const handleQuickPrompt = async (prompt: string) => {
+    setInputValue(prompt);
+    await handleSendMessage();
+  };
 
-    setMessages(prev => [...prev, reputoMessage]);
+  const startNewConversation = () => {
+    setConversationId(null);
+    setMessages([
+      {
+        id: '1',
+        type: 'reputo',
+        content: `Welcome to ${AI_FEATURES.find(f => f.id === selectedFeature)?.label || 'REPUTO'}! ${AI_FEATURES.find(f => f.id === selectedFeature)?.description || 'How can I help you today?'}`,
+        timestamp: new Date(),
+        feature: selectedFeature
+      }
+    ]);
+  };
+
+  const loadConversation = async (convId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('chat_conversations')
+        .select('*')
+        .eq('id', convId)
+        .single();
+
+      if (error) throw error;
+
+      setConversationId(convId);
+      setSelectedFeature(data.feature);
+      
+      const loadedMessages = (data.messages as any[]).map((msg: any, index: number) => ({
+        id: `${convId}-${index}`,
+        type: (msg.role === 'user' ? 'user' : 'reputo') as 'user' | 'reputo',
+        content: msg.content,
+        timestamp: new Date(),
+        feature: data.feature
+      }));
+
+      setMessages(loadedMessages);
+    } catch (error) {
+      console.error('Error loading conversation:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load conversation.",
+        variant: "destructive"
+      });
+    }
   };
 
   const toggleRecording = () => {
@@ -160,13 +306,27 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
     // Implement voice recording logic here
   };
 
-  const getBotIcon = (category?: string) => {
-    switch (category) {
-      case 'sales': return <Target className="w-4 h-4" />;
-      case 'marketing': return <TrendingUp className="w-4 h-4" />;
-      case 'analytics': return <Brain className="w-4 h-4" />;
-      default: return <BookOpen className="w-4 h-4" />;
+  const getBotIcon = (feature?: string) => {
+    const featureData = AI_FEATURES.find(f => f.id === feature);
+    if (featureData) {
+      const IconComponent = featureData.icon;
+      return <IconComponent className="w-4 h-4" />;
     }
+    return <Brain className="w-4 h-4" />;
+  };
+
+  const exportConversation = () => {
+    const conversationText = messages.map(msg => 
+      `${msg.type.toUpperCase()}: ${msg.content}`
+    ).join('\n\n');
+    
+    const blob = new Blob([conversationText], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `REPUTO-conversation-${new Date().toISOString().split('T')[0]}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -200,7 +360,7 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             className={`fixed bottom-6 right-6 z-50 ${className}`}
           >
-            <Card className={`w-96 bg-gradient-card border-primary/20 shadow-purple ${isMinimized ? 'h-16' : 'h-[600px]'} transition-all duration-300`}>
+            <Card className={`w-[420px] bg-gradient-card border-primary/20 shadow-purple ${isMinimized ? 'h-16' : 'h-[700px]'} transition-all duration-300`}>
               {/* Header */}
               <div className="flex items-center justify-between p-4 border-b border-border">
                 <div className="flex items-center gap-3">
@@ -210,11 +370,31 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <h3 className="font-semibold text-sm">REPUTO</h3>
-                    <p className="text-xs text-muted-foreground">AI Sales & Marketing Assistant</p>
+                    <h3 className="font-semibold text-sm">REPUTO AI</h3>
+                    <p className="text-xs text-muted-foreground">
+                      {AI_FEATURES.find(f => f.id === selectedFeature)?.label || 'Business Intelligence Assistant'}
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={exportConversation}
+                    className="w-8 h-8 p-0"
+                    title="Export conversation"
+                  >
+                    <Download className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={startNewConversation}
+                    className="w-8 h-8 p-0"
+                    title="New conversation"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -236,27 +416,74 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
 
               {!isMinimized && (
                 <>
-                  {/* Quick Actions */}
-                  <div className="p-4 border-b border-border">
-                    <p className="text-xs text-muted-foreground mb-2">Quick Actions</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {QUICK_ACTIONS.map((action) => (
-                        <Button
-                          key={action.label}
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleQuickAction(action.category)}
-                          className="justify-start gap-2 h-8 text-xs"
-                        >
-                          <action.icon className="w-3 h-3" />
-                          {action.label}
-                        </Button>
-                      ))}
+                  {/* AI Features & History */}
+                  <div className="p-4 border-b border-border space-y-3">
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-2">AI Features</p>
+                      <Select value={selectedFeature} onValueChange={(value) => {
+                        setSelectedFeature(value);
+                        startNewConversation();
+                      }}>
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {AI_FEATURES.map((feature) => (
+                            <SelectItem key={feature.id} value={feature.id}>
+                              <div className="flex items-center gap-2">
+                                <feature.icon className="w-3 h-3" />
+                                {feature.label}
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
+                    
+                    {conversations.length > 0 && (
+                      <div>
+                        <p className="text-xs text-muted-foreground mb-2">Recent Conversations</p>
+                        <div className="space-y-1 max-h-20 overflow-y-auto">
+                          {conversations.slice(0, 3).map((conv) => (
+                            <Button
+                              key={conv.id}
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => loadConversation(conv.id)}
+                              className="w-full justify-start h-6 text-xs truncate"
+                            >
+                              <History className="w-3 h-3 mr-1 flex-shrink-0" />
+                              {conv.title}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
+                  {/* Quick Prompts */}
+                  {QUICK_PROMPTS[selectedFeature as keyof typeof QUICK_PROMPTS] && (
+                    <div className="p-4 border-b border-border">
+                      <p className="text-xs text-muted-foreground mb-2">Quick Prompts</p>
+                      <div className="grid grid-cols-1 gap-1">
+                        {QUICK_PROMPTS[selectedFeature as keyof typeof QUICK_PROMPTS].slice(0, 2).map((prompt, index) => (
+                          <Button
+                            key={index}
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleQuickPrompt(prompt)}
+                            className="justify-start h-7 text-xs"
+                            disabled={isLoading}
+                          >
+                            {prompt}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Messages */}
-                  <ScrollArea className="flex-1 p-4 h-[400px]">
+                  <ScrollArea className="flex-1 p-4 h-[450px]">
                     <div className="space-y-4">
                       {messages.map((message) => (
                         <div
@@ -268,11 +495,11 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
                               <div className="flex items-center gap-2 mb-1">
                                 <Avatar className="w-6 h-6 bg-gradient-purple">
                                   <AvatarFallback className="bg-gradient-purple text-primary-foreground text-xs">
-                                    {getBotIcon(message.category)}
+                                    {getBotIcon(message.feature)}
                                   </AvatarFallback>
                                 </Avatar>
                                 <Badge variant="outline" className="text-xs">
-                                  {message.category}
+                                  {AI_FEATURES.find(f => f.id === message.feature)?.label || message.feature}
                                 </Badge>
                               </div>
                             )}
@@ -292,17 +519,18 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
                         </div>
                       ))}
                       
-                      {isTyping && (
+                      {isLoading && (
                         <div className="flex justify-start">
                           <div className="max-w-[80%]">
                             <div className="flex items-center gap-2 mb-1">
                               <Avatar className="w-6 h-6 bg-gradient-purple">
                                 <AvatarFallback className="bg-gradient-purple text-primary-foreground text-xs">
-                                  R
+                                  <Brain className="w-3 h-3 animate-pulse" />
                                 </AvatarFallback>
                               </Avatar>
                               <Badge variant="outline" className="text-xs">
-                                typing
+                                <Sparkles className="w-2 h-2 mr-1" />
+                                AI thinking...
                               </Badge>
                             </div>
                             <div className="bg-muted rounded-lg p-3 text-sm">
@@ -322,12 +550,13 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
                   {/* Input */}
                   <div className="p-4 border-t border-border">
                     <div className="flex items-center gap-2">
-                      <Input
+                        <Input
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        placeholder="Ask REPUTO anything..."
-                        onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                        placeholder={`Ask ${AI_FEATURES.find(f => f.id === selectedFeature)?.label || 'REPUTO'} anything...`}
+                        onKeyPress={(e) => e.key === 'Enter' && !e.shiftKey && handleSendMessage()}
                         className="flex-1"
+                        disabled={isLoading}
                       />
                       <Button
                         variant="ghost"
@@ -341,9 +570,13 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className }) =
                         onClick={handleSendMessage}
                         size="sm"
                         className="w-10 h-10 p-0 bg-gradient-purple"
-                        disabled={!inputValue.trim()}
+                        disabled={!inputValue.trim() || isLoading}
                       >
-                        <Send className="w-4 h-4" />
+                        {isLoading ? (
+                          <Brain className="w-4 h-4 animate-pulse" />
+                        ) : (
+                          <Send className="w-4 h-4" />
+                        )}
                       </Button>
                     </div>
                   </div>

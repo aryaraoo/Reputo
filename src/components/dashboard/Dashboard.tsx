@@ -486,7 +486,13 @@ export const Dashboard = ({
         </TabsContent>
       </Tabs>
       
-      {/* Help Desk & Sales Training Bot */}
-        <FloatingChatBot />
+      {/* Advanced AI Business Assistant */}
+        <FloatingChatBot businessData={{
+          totalRevenue: metrics?.totalRevenue,
+          totalOrders: metrics?.totalOrders,
+          avgOrderValue: metrics?.avgOrderValue,
+          topProducts: productData,
+          revenueGrowth: metrics?.revenueGrowth
+        }} />
     </div>;
 };
