@@ -18,6 +18,23 @@ export default {
 			}
 		},
 		extend: {
+			fontWeight: {
+				'normal': '600',
+				'medium': '700',
+				'semibold': '700',
+				'bold': '800',
+				'extrabold': '900',
+			},
+			fontSize: {
+				'xs': ['0.875rem', { lineHeight: '1.6', fontWeight: '600' }],
+				'sm': ['0.9375rem', { lineHeight: '1.6', fontWeight: '600' }],
+				'base': ['1rem', { lineHeight: '1.6', fontWeight: '600' }],
+				'lg': ['1.125rem', { lineHeight: '1.6', fontWeight: '600' }],
+				'xl': ['1.25rem', { lineHeight: '1.6', fontWeight: '700' }],
+				'2xl': ['1.5rem', { lineHeight: '1.5', fontWeight: '700' }],
+				'3xl': ['1.875rem', { lineHeight: '1.4', fontWeight: '700' }],
+				'4xl': ['2.25rem', { lineHeight: '1.3', fontWeight: '800' }],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',

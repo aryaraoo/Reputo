@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { Dashboard } from '@/components/dashboard/Dashboard';
+import { Dashboard } from '@/components/dashboard/NewDashboard';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { LogOut, Shield } from 'lucide-react';

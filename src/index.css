@@ -138,7 +138,25 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-bold;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  /* Enhanced readability for seniors */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold;
+    font-weight: 700 !important;
+  }
+
+  p, span, div, button, input, textarea {
+    font-weight: 600 !important;
+    line-height: 1.5;
+  }
+
+  .text-large {
+    font-size: 1.125rem !important;
+    line-height: 1.6;
   }
 
   /* Premium Animations */

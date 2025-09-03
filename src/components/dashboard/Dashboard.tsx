@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { MetricCard } from './MetricCard';
@@ -8,10 +8,12 @@ import { BusinessInsights } from './BusinessInsights';
 import { InteractiveCharts } from './InteractiveCharts';
 import { DataUploader } from '../upload/DataUploader';
 import { FloatingChatBot } from '@/components/chat/FloatingChatBot';
+import { EntrepreneurGuidance } from '@/components/entrepreneur/EntrepreneurGuidance';
+import { CompetitorAnalysis } from '@/components/competitor/CompetitorAnalysis';
 import { DataProcessor, PythonIntegration } from '@/lib/dataProcessing';
 import { SupabaseService } from '@/components/database/SupabaseService';
 import { OrderData, MonthlyInsight } from '@/types/business';
-import { DollarSignIcon, TrendingUpIcon, ShoppingCartIcon, UsersIcon, BarChart3Icon, BrainIcon, CodeIcon, SparklesIcon, RocketIcon, StarIcon } from 'lucide-react';
+import { DollarSignIcon, TrendingUpIcon, ShoppingCartIcon, UsersIcon, BarChart3Icon, BrainIcon, CodeIcon, SparklesIcon, RocketIcon, StarIcon, Upload, MessageSquare, Search } from 'lucide-react';
 interface DashboardProps {
   className?: string;
 }
