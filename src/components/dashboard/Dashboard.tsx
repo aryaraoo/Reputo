@@ -487,14 +487,6 @@ export const Dashboard = ({
           </motion.div>
         </TabsContent>
       </Tabs>
-      
-      {/* Advanced AI Business Assistant */}
-        <FloatingChatBot businessData={{
-          totalRevenue: metrics?.totalRevenue,
-          totalOrders: metrics?.totalOrders,
-          avgOrderValue: metrics?.avgOrderValue,
-          topProducts: productData,
-          revenueGrowth: metrics?.revenueGrowth
-        }} />
+      <FloatingChatBot businessData={orders} />
     </div>;
 };

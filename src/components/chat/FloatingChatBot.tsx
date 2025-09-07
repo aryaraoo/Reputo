@@ -1,323 +1,138 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useAuth } from '@/hooks/useAuth';
-import { useToast } from '@/hooks/use-toast';
+import { MessageSquare, Send, Bot, User, Download, Lightbulb, TrendingUp, Target, Users, Brain, Loader2, X, Minimize2, Maximize2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import {
-  MessageCircle,
-  X,
-  Send,
-  Mic,
-  MicOff,
-  Brain,
-  TrendingUp,
-  Users,
-  Target,
-  Lightbulb,
-  BookOpen,
-  ChevronUp,
-  Minimize2,
-  BarChart3,
-  PieChart,
-  Sparkles,
-  History,
-  Settings,
-  Download,
-  FileText
-} from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import type { OrderData } from '@/types/business';
 
 interface Message {
   id: string;
-  type: 'user' | 'reputo';
+  role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
-  feature?: string;
-  conversationId?: string;
+  mode?: string;
 }
 
 interface FloatingChatBotProps {
-  className?: string;
-  businessData?: any;
+  businessData?: OrderData[];
 }
 
-const AI_FEATURES = [
-  { 
-    id: 'general', 
-    label: 'General Assistant', 
-    icon: Brain, 
-    description: 'General business intelligence and assistance',
-    color: 'bg-primary/10 text-primary border-primary/30'
-  },
-  { 
-    id: 'sales-training', 
-    label: 'Sales Training', 
-    icon: Target, 
-    description: 'Advanced sales techniques and strategies',
-    color: 'bg-blue-500/10 text-blue-400 border-blue-500/30'
-  },
-  { 
-    id: 'business-analysis', 
-    label: 'Business Analysis', 
-    icon: BarChart3, 
-    description: 'Data-driven business insights',
-    color: 'bg-green-500/10 text-green-400 border-green-500/30'
-  },
-  { 
-    id: 'marketing-advisor', 
-    label: 'Marketing Advisor', 
-    icon: TrendingUp, 
-    description: 'Marketing strategies and campaigns',
-    color: 'bg-purple-500/10 text-purple-400 border-purple-500/30'
-  },
-  { 
-    id: 'customer-insights', 
-    label: 'Customer Insights', 
-    icon: Users, 
-    description: 'Customer behavior and satisfaction',
-    color: 'bg-orange-500/10 text-orange-400 border-orange-500/30'
-  },
-];
-
-const QUICK_PROMPTS = {
-  'general': [
-    "What are my business opportunities?",
-    "How to improve overall performance?",
-    "Business growth strategies",
-    "Help me analyze my data"
-  ],
-  'sales-training': [
-    "How can I improve my closing rate?",
-    "Best practices for cold calling",
-    "How to handle price objections?",
-    "Effective follow-up strategies"
-  ],
-  'business-analysis': [
-    "Analyze my current revenue trends",
-    "What are my top growth opportunities?",
-    "How to improve profit margins?",
-    "Customer retention strategies"
-  ],
-  'marketing-advisor': [
-    "Create a marketing campaign strategy",
-    "How to improve conversion rates?",
-    "Best social media tactics",
-    "Email marketing optimization"
-  ],
-  'customer-insights': [
-    "How to improve customer satisfaction?",
-    "Identify customer churn risks",
-    "Customer feedback analysis",
-    "Loyalty program strategies"
-  ]
-};
-
-export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className, businessData }) => {
+export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ businessData = [] }) => {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [inputValue, setInputValue] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [conversationMode, setConversationMode] = useState('general');
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
-  const [selectedFeature, setSelectedFeature] = useState<string>('general');
-  const [conversationId, setConversationId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      type: 'reputo',
-      content: "Hello! I'm REPUTO, your advanced AI business assistant. I specialize in sales training, business analysis, marketing strategies, and customer insights. Choose a feature to get started, or ask me anything!",
-      timestamp: new Date(),
-      feature: 'general'
-    }
-  ]);
-  const [inputValue, setInputValue] = useState('');
-  const [isRecording, setIsRecording] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [conversations, setConversations] = useState<any[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const { user } = useAuth();
   const { toast } = useToast();
 
+  const quickPrompts = {
+    general: [
+      "Analyze my business performance",
+      "What growth opportunities do I have?",
+      "Help me understand my market position",
+      "Create a business strategy plan"
+    ],
+    sales_training: [
+      "How to improve my closing rate?",
+      "Best practices for cold calling",
+      "Handle price objections effectively",
+      "Create a sales funnel strategy"
+    ],
+    business_analysis: [
+      "Analyze my revenue trends",
+      "Identify cost-saving opportunities",
+      "Market competition analysis",
+      "Financial performance insights"
+    ],
+    marketing_advisor: [
+      "Create a marketing campaign",
+      "Improve conversion rates",
+      "Social media strategy",
+      "Content marketing plan"
+    ],
+    customer_insights: [
+      "Improve customer satisfaction",
+      "Customer retention strategies",
+      "Analyze customer feedback",
+      "Loyalty program recommendations"
+    ]
+  };
+
   const scrollToBottom = () => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    }
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   useEffect(() => {
-    // Only scroll if chat is open to prevent page scrolling
     if (isOpen && !isMinimized) {
       scrollToBottom();
     }
   }, [messages, isOpen, isMinimized]);
-
-  // Load conversations when chat opens
-  useEffect(() => {
-    if (isOpen && user) {
-      loadConversations();
-    }
-  }, [isOpen, user]);
-
-  const loadConversations = async () => {
-    if (!user) return;
-    
-    try {
-      const { data, error } = await supabase
-        .from('chat_conversations')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('updated_at', { ascending: false })
-        .limit(10);
-
-      if (error) throw error;
-      setConversations(data || []);
-    } catch (error) {
-      console.error('Error loading conversations:', error);
-    }
-  };
-
-  const sendMessageToAI = async (message: string, feature: string = selectedFeature) => {
-    if (!user) {
-      toast({
-        title: "Authentication Required",
-        description: "Please sign in to use the AI chat features.",
-        variant: "destructive"
-      });
-      return null;
-    }
-
-    try {
-      setIsLoading(true);
-      
-      const { data, error } = await supabase.functions.invoke('ai-chat', {
-        body: {
-          message,
-          conversationId,
-          feature,
-          businessData,
-          userId: user.id
-        }
-      });
-
-      if (error) throw error;
-
-      return {
-        id: Date.now().toString(),
-        type: 'reputo' as const,
-        content: data.response,
-        timestamp: new Date(),
-        feature: data.feature,
-        conversationId: data.conversationId
-      };
-    } catch (error) {
-      console.error('Error sending message to AI:', error);
-      toast({
-        title: "AI Error",
-        description: "Failed to get AI response. Please try again.",
-        variant: "destructive"
-      });
-      return null;
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleSendMessage = async () => {
     if (!inputValue.trim() || isLoading) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
-      type: 'user',
+      role: 'user',
       content: inputValue,
       timestamp: new Date(),
-      feature: selectedFeature
+      mode: conversationMode
     };
 
-    const currentMessage = inputValue;
     setMessages(prev => [...prev, userMessage]);
+    const currentInput = inputValue;
     setInputValue('');
+    setIsLoading(true);
 
-    // Get AI response
-    const aiMessage = await sendMessageToAI(currentMessage, selectedFeature);
-    if (aiMessage) {
-      setMessages(prev => [...prev, aiMessage]);
-      if (aiMessage.conversationId && !conversationId) {
-        setConversationId(aiMessage.conversationId);
-      }
-      await loadConversations(); // Refresh conversation list
-    }
-  };
-
-  const handleQuickPrompt = async (prompt: string) => {
-    setInputValue(prompt);
-    await handleSendMessage();
-  };
-
-  const startNewConversation = () => {
-    setConversationId(null);
-    setMessages([
-      {
-        id: '1',
-        type: 'reputo',
-        content: `Welcome to ${AI_FEATURES.find(f => f.id === selectedFeature)?.label || 'REPUTO'}! ${AI_FEATURES.find(f => f.id === selectedFeature)?.description || 'How can I help you today?'}`,
-        timestamp: new Date(),
-        feature: selectedFeature
-      }
-    ]);
-  };
-
-  const loadConversation = async (convId: string) => {
     try {
-      const { data, error } = await supabase
-        .from('chat_conversations')
-        .select('*')
-        .eq('id', convId)
-        .single();
+      const { data, error } = await supabase.functions.invoke('ai-chat', {
+        body: {
+          message: currentInput,
+          mode: conversationMode,
+          businessData: businessData,
+          conversationHistory: messages.slice(-10)
+        }
+      });
 
       if (error) throw error;
 
-      setConversationId(convId);
-      setSelectedFeature(data.feature);
-      
-      const loadedMessages = (data.messages as any[]).map((msg: any, index: number) => ({
-        id: `${convId}-${index}`,
-        type: (msg.role === 'user' ? 'user' : 'reputo') as 'user' | 'reputo',
-        content: msg.content,
+      const aiMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: data.response || 'I apologize, but I encountered an issue. Please try again.',
         timestamp: new Date(),
-        feature: data.feature
-      }));
+        mode: conversationMode
+      };
 
-      setMessages(loadedMessages);
+      setMessages(prev => [...prev, aiMessage]);
     } catch (error) {
-      console.error('Error loading conversation:', error);
+      console.error('Error sending message:', error);
       toast({
         title: "Error",
-        description: "Failed to load conversation.",
+        description: "Failed to send message. Please try again.",
         variant: "destructive"
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const toggleRecording = () => {
-    setIsRecording(!isRecording);
-    // Implement voice recording logic here
-  };
-
-  const getBotIcon = (feature?: string) => {
-    const featureData = AI_FEATURES.find(f => f.id === feature);
-    if (featureData) {
-      const IconComponent = featureData.icon;
-      return <IconComponent className="w-4 h-4" />;
-    }
-    return <Brain className="w-4 h-4" />;
+  const handleQuickPrompt = (prompt: string) => {
+    setInputValue(prompt);
+    setTimeout(() => handleSendMessage(), 100);
   };
 
   const exportConversation = () => {
     const conversationText = messages.map(msg => 
-      `${msg.type.toUpperCase()}: ${msg.content}`
+      `${msg.role.toUpperCase()}: ${msg.content}`
     ).join('\n\n');
     
     const blob = new Blob([conversationText], { type: 'text/plain' });
@@ -329,263 +144,201 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ className, bus
     URL.revokeObjectURL(url);
   };
 
-  return (
-    <>
-      {/* Chat Button */}
-      <AnimatePresence>
-        {!isOpen && (
-          <motion.div
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            className="fixed bottom-6 right-6 z-50"
-          >
-            <Button
-              onClick={() => setIsOpen(true)}
-              className="w-16 h-16 rounded-full bg-gradient-purple shadow-purple hover:shadow-glow transition-all duration-300"
-              size="lg"
-            >
-              <MessageCircle className="w-8 h-8" />
-            </Button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+  if (!isOpen) {
+    return (
+      <div className="fixed bottom-6 right-6 z-50">
+        <Button
+          onClick={() => setIsOpen(true)}
+          size="lg"
+          className="w-20 h-20 rounded-full shadow-2xl hover:scale-110 transition-all duration-300 bg-gradient-primary hover:shadow-glow font-black text-lg"
+        >
+          <MessageSquare className="h-10 w-10" />
+        </Button>
+      </div>
+    );
+  }
 
-      {/* Chat Interface */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className={`fixed bottom-6 right-6 z-50 ${className}`}
-          >
-            <Card className={`w-[420px] bg-gradient-card border-primary/20 shadow-purple ${isMinimized ? 'h-16' : 'h-[700px]'} transition-all duration-300`}>
-              {/* Header */}
-              <div className="flex items-center justify-between p-4 border-b border-border">
-                <div className="flex items-center gap-3">
-                  <Avatar className="w-8 h-8 bg-gradient-purple">
-                    <AvatarFallback className="bg-gradient-purple text-primary-foreground text-sm font-bold">
-                      R
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <h3 className="font-semibold text-sm">REPUTO AI</h3>
-                    <p className="text-xs text-muted-foreground">
-                      {AI_FEATURES.find(f => f.id === selectedFeature)?.label || 'Business Intelligence Assistant'}
-                    </p>
-                  </div>
+  return (
+    <div className={`fixed bottom-6 right-6 z-50 ${isMinimized ? 'w-80 h-16' : 'w-96 h-[600px]'} transition-all duration-300`}>
+      <Card className="premium-card h-full shadow-2xl border-2 border-primary/20">
+        <CardHeader className="pb-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-primary rounded-full">
+                <Bot className="h-5 w-5 text-primary-foreground" />
+              </div>
+              {!isMinimized && (
+                <div>
+                  <CardTitle className="text-xl font-black">REPUTO AI Assistant</CardTitle>
+                  <CardDescription className="text-lg font-bold">
+                    Your intelligent business companion
+                  </CardDescription>
                 </div>
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={exportConversation}
-                    className="w-8 h-8 p-0"
-                    title="Export conversation"
-                  >
-                    <Download className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={startNewConversation}
-                    className="w-8 h-8 p-0"
-                    title="New conversation"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setIsMinimized(!isMinimized)}
-                    className="w-8 h-8 p-0"
-                  >
-                    {isMinimized ? <ChevronUp className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setIsOpen(false)}
-                    className="w-8 h-8 p-0"
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsMinimized(!isMinimized)}
+                className="font-bold"
+              >
+                {isMinimized ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsOpen(false)}
+                className="font-bold"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+          
+          {!isMinimized && (
+            <Tabs value={conversationMode} onValueChange={setConversationMode} className="w-full">
+              <TabsList className="grid w-full grid-cols-5 text-sm">
+                <TabsTrigger value="general" className="text-xs font-bold">
+                  <MessageSquare className="h-3 w-3 mr-1" />
+                  General
+                </TabsTrigger>
+                <TabsTrigger value="sales_training" className="text-xs font-bold">
+                  <Target className="h-3 w-3 mr-1" />
+                  Sales
+                </TabsTrigger>
+                <TabsTrigger value="business_analysis" className="text-xs font-bold">
+                  <TrendingUp className="h-3 w-3 mr-1" />
+                  Analysis
+                </TabsTrigger>
+                <TabsTrigger value="marketing_advisor" className="text-xs font-bold">
+                  <Users className="h-3 w-3 mr-1" />
+                  Marketing
+                </TabsTrigger>
+                <TabsTrigger value="customer_insights" className="text-xs font-bold">
+                  <Brain className="h-3 w-3 mr-1" />
+                  Insights
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
+        </CardHeader>
+
+        {!isMinimized && (
+          <CardContent className="flex flex-col h-full space-y-4">
+            {/* Quick Action Prompts */}
+            {messages.length === 0 && (
+              <div className="space-y-3">
+                <h3 className="font-black text-sm">Quick Actions:</h3>
+                <div className="grid grid-cols-1 gap-2">
+                  {quickPrompts[conversationMode as keyof typeof quickPrompts]?.slice(0, 3).map((prompt, index) => (
+                    <Button
+                      key={index}
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleQuickPrompt(prompt)}
+                      className="text-xs h-auto py-2 px-3 text-left justify-start font-bold"
+                    >
+                      {prompt}
+                    </Button>
+                  ))}
                 </div>
               </div>
+            )}
 
-              {!isMinimized && (
-                <>
-                  {/* AI Features & History */}
-                  <div className="p-4 border-b border-border space-y-3">
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-2">AI Features</p>
-                      <Select value={selectedFeature} onValueChange={(value) => {
-                        setSelectedFeature(value);
-                        startNewConversation();
-                      }}>
-                        <SelectTrigger className="h-8 text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {AI_FEATURES.map((feature) => (
-                            <SelectItem key={feature.id} value={feature.id}>
-                              <div className="flex items-center gap-2">
-                                <feature.icon className="w-3 h-3" />
-                                {feature.label}
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    
-                    {conversations.length > 0 && (
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-2">Recent Conversations</p>
-                        <div className="space-y-1 max-h-20 overflow-y-auto">
-                          {conversations.slice(0, 3).map((conv) => (
-                            <Button
-                              key={conv.id}
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => loadConversation(conv.id)}
-                              className="w-full justify-start h-6 text-xs truncate"
-                            >
-                              <History className="w-3 h-3 mr-1 flex-shrink-0" />
-                              {conv.title}
-                            </Button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+            {/* Messages */}
+            <ScrollArea className="flex-1 h-full">
+              <div className="space-y-4 p-4">
+                {messages.length === 0 && (
+                  <div className="text-center text-muted-foreground">
+                    <Bot className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                    <p className="text-lg font-black">Hello! I'm REPUTO AI.</p>
+                    <p className="text-sm font-bold">Your intelligent business assistant ready to help with strategy, analysis, sales, and more!</p>
                   </div>
-
-                  {/* Quick Prompts */}
-                  {QUICK_PROMPTS[selectedFeature as keyof typeof QUICK_PROMPTS] && (
-                    <div className="p-4 border-b border-border">
-                      <p className="text-xs text-muted-foreground mb-2">Quick Prompts</p>
-                      <div className="grid grid-cols-1 gap-1">
-                        {QUICK_PROMPTS[selectedFeature as keyof typeof QUICK_PROMPTS].slice(0, 2).map((prompt, index) => (
-                          <Button
-                            key={index}
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleQuickPrompt(prompt)}
-                            className="justify-start h-7 text-xs"
-                            disabled={isLoading}
-                          >
-                            {prompt}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Messages */}
-                  <ScrollArea className="flex-1 p-4 h-[450px]">
-                    <div className="space-y-4">
-                      {messages.map((message) => (
-                        <div
-                          key={message.id}
-                          className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
-                        >
-                          <div className={`max-w-[80%] ${message.type === 'user' ? 'order-2' : 'order-1'}`}>
-                            {message.type === 'reputo' && (
-                              <div className="flex items-center gap-2 mb-1">
-                                <Avatar className="w-6 h-6 bg-gradient-purple">
-                                  <AvatarFallback className="bg-gradient-purple text-primary-foreground text-xs">
-                                    {getBotIcon(message.feature)}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <Badge variant="outline" className="text-xs">
-                                  {AI_FEATURES.find(f => f.id === message.feature)?.label || message.feature}
-                                </Badge>
-                              </div>
-                            )}
-                            <div
-                              className={`rounded-lg p-3 text-sm ${
-                                message.type === 'user'
-                                  ? 'bg-primary text-primary-foreground'
-                                  : 'bg-muted'
-                              }`}
-                            >
-                              {message.content}
-                            </div>
-                            <p className="text-xs text-muted-foreground mt-1">
-                              {message.timestamp.toLocaleTimeString()}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                      
-                      {isLoading && (
-                        <div className="flex justify-start">
-                          <div className="max-w-[80%]">
-                            <div className="flex items-center gap-2 mb-1">
-                              <Avatar className="w-6 h-6 bg-gradient-purple">
-                                <AvatarFallback className="bg-gradient-purple text-primary-foreground text-xs">
-                                  <Brain className="w-3 h-3 animate-pulse" />
-                                </AvatarFallback>
-                              </Avatar>
-                              <Badge variant="outline" className="text-xs">
-                                <Sparkles className="w-2 h-2 mr-1" />
-                                AI thinking...
-                              </Badge>
-                            </div>
-                            <div className="bg-muted rounded-lg p-3 text-sm">
-                              <div className="flex space-x-1">
-                                <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
-                                <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
-                                <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                      <div ref={messagesEndRef} />
-                    </div>
-                  </ScrollArea>
-
-                  {/* Input */}
-                  <div className="p-4 border-t border-border">
-                    <div className="flex items-center gap-2">
-                        <Input
-                        value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
-                        placeholder={`Ask ${AI_FEATURES.find(f => f.id === selectedFeature)?.label || 'REPUTO'} anything...`}
-                        onKeyPress={(e) => e.key === 'Enter' && !e.shiftKey && handleSendMessage()}
-                        className="flex-1"
-                        disabled={isLoading}
-                      />
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={toggleRecording}
-                        className={`w-10 h-10 p-0 ${isRecording ? 'text-destructive' : ''}`}
-                      >
-                        {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                      </Button>
-                      <Button
-                        onClick={handleSendMessage}
-                        size="sm"
-                        className="w-10 h-10 p-0 bg-gradient-purple"
-                        disabled={!inputValue.trim() || isLoading}
-                      >
-                        {isLoading ? (
-                          <Brain className="w-4 h-4 animate-pulse" />
+                )}
+                
+                {messages.map((message) => (
+                  <div
+                    key={message.id}
+                    className={`flex gap-3 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
+                    <div className={`flex gap-2 max-w-[80%] ${message.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
+                      <div className={`p-2 rounded-full ${message.role === 'user' ? 'bg-primary' : 'bg-muted'}`}>
+                        {message.role === 'user' ? (
+                          <User className="h-4 w-4 text-primary-foreground" />
                         ) : (
-                          <Send className="w-4 h-4" />
+                          <Bot className="h-4 w-4" />
                         )}
-                      </Button>
+                      </div>
+                      <div
+                        className={`px-4 py-3 rounded-lg text-lg font-bold ${
+                          message.role === 'user'
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted'
+                        }`}
+                      >
+                        <div className="whitespace-pre-wrap">{message.content}</div>
+                        <div className="text-xs opacity-70 mt-1 font-bold">
+                          {message.timestamp.toLocaleTimeString()}
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </>
+                ))}
+                
+                {isLoading && (
+                  <div className="flex gap-3 justify-start">
+                    <div className="flex gap-2">
+                      <div className="p-2 rounded-full bg-muted">
+                        <Bot className="h-4 w-4" />
+                      </div>
+                      <div className="px-4 py-3 rounded-lg bg-muted">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+            </ScrollArea>
+
+            {/* Input */}
+            <div className="space-y-3">
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Ask me anything about your business..."
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                  disabled={isLoading}
+                  className="text-lg font-bold"
+                />
+                <Button 
+                  onClick={handleSendMessage} 
+                  disabled={isLoading || !inputValue.trim()}
+                  size="sm"
+                  className="font-bold"
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              </div>
+              
+              {/* Export Button */}
+              {messages.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={exportConversation}
+                  className="w-full text-sm font-bold"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Export Conversation
+                </Button>
               )}
-            </Card>
-          </motion.div>
+            </div>
+          </CardContent>
         )}
-      </AnimatePresence>
-    </>
+      </Card>
+    </div>
   );
 };

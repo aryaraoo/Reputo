@@ -10,6 +10,9 @@ import Auth from "./pages/Auth";
 import AdminDashboard from "./pages/AdminDashboard";
 import UploadPage from "./pages/UploadPage";
 import NotFound from "./pages/NotFound";
+import { HomePage } from "./pages/HomePage";
+import EntrepreneurPage from "./pages/EntrepreneurPage";
+import StartupPage from "./pages/StartupPage";
 
 const queryClient = new QueryClient();
 
@@ -23,6 +26,8 @@ const App = () => (
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/entrepreneur" element={<EntrepreneurPage />} />
+              <Route path="/startup" element={<StartupPage />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/upload" element={<UploadPage />} />
               <Route path="/admin" element={<AdminDashboard />} />
