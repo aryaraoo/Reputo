@@ -156,7 +156,7 @@ export const EntrepreneurGuidance: React.FC = () => {
             <div>
               <label className="text-sm font-bold mb-2 block">Available Budget</label>
               <Input
-                placeholder="e.g., $1,000, $10,000, or 'minimal'"
+                placeholder="e.g., ₹1,00,000, ₹10,00,000, or 'minimal'"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
                 className="text-large"

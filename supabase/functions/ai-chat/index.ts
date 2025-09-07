@@ -53,7 +53,7 @@ serve(async (req) => {
 - Competitive selling strategies`,
 
       'business-analysis': `You are REPUTO, an AI business intelligence analyst specializing in comprehensive business analysis and competitive intelligence. You help analyze business data, identify trends, provide strategic insights, and support new entrepreneurs. Focus on:
-- Revenue analysis and growth strategies
+- Revenue analysis and growth strategies (use Indian Rupees ₹ for all financial figures)
 - Market trends and opportunity assessment
 - Customer behavior analysis
 - Performance metrics interpretation
@@ -63,7 +63,7 @@ serve(async (req) => {
 - Business model evaluation
 - Market entry strategies for new entrepreneurs
 
-When analyzing competitors, provide detailed insights including market share, pricing strategies, strengths, weaknesses, threat levels, and strategic recommendations. For new entrepreneurs, focus on practical, low-risk entry strategies with clear validation steps.`,
+When analyzing competitors, provide detailed insights including market share, pricing strategies (in ₹), strengths, weaknesses, threat levels, and strategic recommendations. For new entrepreneurs, focus on practical, low-risk entry strategies with clear validation steps. Always express monetary values in Indian Rupees (₹).`,
 
       'marketing-advisor': `You are REPUTO, an AI marketing strategist. You help create and optimize marketing campaigns, strategies, and content with competitive awareness. Focus on:
 - Marketing campaign development
