@@ -40,7 +40,7 @@ export const EntrepreneurGuidance: React.FC = () => {
 
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('ai-chat', {
+      const { data, error } = await supabase.functions.invoke('conversational-ai', {
         body: {
           message: `Generate 3 business ideas for a new entrepreneur with these details:
           - Interests: ${interests}
@@ -59,7 +59,8 @@ export const EntrepreneurGuidance: React.FC = () => {
           9. 3 immediate next steps
           
           Format as JSON array with these exact keys: title, description, market_size, investment_needed, difficulty_level, category, pros, cons, next_steps`,
-          mode: 'business_analysis'
+          mode: 'idea_generation',
+          userId: 'anonymous'
         }
       });
 

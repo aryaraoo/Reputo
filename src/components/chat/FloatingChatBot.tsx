@@ -35,34 +35,34 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ businessData =
 
   const quickPrompts = {
     general: [
-      "Analyze my business performance",
-      "What growth opportunities do I have?",
-      "Help me understand my market position",
-      "Create a business strategy plan"
-    ],
-    sales_training: [
-      "How to improve my closing rate?",
-      "Best practices for cold calling",
-      "Handle price objections effectively",
-      "Create a sales funnel strategy"
+      "How can I improve my business?",
+      "What are current market trends?",
+      "Help me solve a business problem",
+      "Give me general business advice"
     ],
     business_analysis: [
-      "Analyze my revenue trends",
-      "Identify cost-saving opportunities",
-      "Market competition analysis",
-      "Financial performance insights"
+      "Analyze my business performance",
+      "What metrics should I track?",
+      "How to improve profitability?",
+      "Market analysis insights"
+    ],
+    sales_training: [
+      "How can I improve my sales?",
+      "Best closing techniques",
+      "Customer acquisition strategies",
+      "Sales funnel optimization"
     ],
     marketing_advisor: [
-      "Create a marketing campaign",
-      "Improve conversion rates",
-      "Social media strategy",
-      "Content marketing plan"
+      "Generate marketing ideas",
+      "New marketing opportunities",
+      "Marketing gaps to explore",
+      "Digital marketing strategies"
     ],
     customer_insights: [
+      "Customer retention tips",
       "Improve customer satisfaction",
-      "Customer retention strategies",
-      "Analyze customer feedback",
-      "Loyalty program recommendations"
+      "Customer feedback analysis",
+      "Loyalty program strategies"
     ]
   };
 
@@ -93,12 +93,11 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ businessData =
     setIsLoading(true);
 
     try {
-      const { data, error } = await supabase.functions.invoke('ai-chat', {
+      const { data, error } = await supabase.functions.invoke('conversational-ai', {
         body: {
           message: currentInput,
           mode: conversationMode,
-          businessData: businessData,
-          conversationHistory: messages.slice(-10)
+          userId: 'anonymous' // Replace with actual user ID when auth is implemented
         }
       });
 
@@ -107,7 +106,7 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ businessData =
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: data.response || 'I apologize, but I encountered an issue. Please try again.',
+        content: data.response || data.fallback || 'I apologize, but I encountered an issue. Please try again.',
         timestamp: new Date(),
         mode: conversationMode
       };
@@ -120,6 +119,16 @@ export const FloatingChatBot: React.FC<FloatingChatBotProps> = ({ businessData =
         description: "Failed to send message. Please try again.",
         variant: "destructive"
       });
+      
+      // Add error message to chat
+      const errorMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: 'I apologize, but I encountered an error. Please try again.',
+        timestamp: new Date(),
+        mode: conversationMode
+      };
+      setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
     }

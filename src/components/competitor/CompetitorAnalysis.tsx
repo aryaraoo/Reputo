@@ -53,7 +53,7 @@ export const CompetitorAnalysis: React.FC<CompetitorAnalysisProps> = ({
         ? `Business context: Analyzing data for ${businessData.length} orders with products like ${businessData.slice(0, 3).map(d => d.product).join(', ')}`
         : '';
 
-      const { data, error } = await supabase.functions.invoke('ai-chat', {
+      const { data, error } = await supabase.functions.invoke('conversational-ai', {
         body: {
           message: `Analyze competitors for: ${productName} in ${industry || 'general'} industry.
           ${dataContext}
@@ -71,7 +71,8 @@ export const CompetitorAnalysis: React.FC<CompetitorAnalysisProps> = ({
           10. Market position (e.g., premium, budget, niche)
           
           Format as JSON array with keys: name, description, market_share, pricing_strategy, strengths, weaknesses, threat_level, customer_rating, key_features, market_position`,
-          mode: 'business_analysis'
+          mode: 'business_analysis',
+          userId: 'anonymous'
         }
       });
 
