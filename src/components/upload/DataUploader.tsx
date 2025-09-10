@@ -5,16 +5,17 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { UploadIcon, FileIcon, CheckIcon, AlertTriangleIcon } from 'lucide-react';
+import { UploadIcon, FileIcon, CheckIcon, AlertTriangleIcon, BarChart3Icon } from 'lucide-react';
 import { DataProcessor } from '@/lib/dataProcessing';
 import { OrderData, CSVValidationResult } from '@/types/business';
 
 interface DataUploaderProps {
   onDataProcessed: (data: OrderData[]) => void;
   isProcessing: boolean;
+  onViewAnalytics?: () => void;
 }
 
-export const DataUploader = ({ onDataProcessed, isProcessing }: DataUploaderProps) => {
+export const DataUploader = ({ onDataProcessed, isProcessing, onViewAnalytics }: DataUploaderProps) => {
   const [uploadStatus, setUploadStatus] = useState<'idle' | 'uploading' | 'validating' | 'success' | 'error'>('idle');
   const [validationResult, setValidationResult] = useState<CSVValidationResult | null>(null);
   const [progress, setProgress] = useState(0);
@@ -157,6 +158,13 @@ export const DataUploader = ({ onDataProcessed, isProcessing }: DataUploaderProp
               <Button variant="outline" size="sm">
                 <FileIcon className="w-4 h-4 mr-2" />
                 Choose File
+              </Button>
+            )}
+
+            {uploadStatus === 'success' && onViewAnalytics && (
+              <Button onClick={onViewAnalytics} className="mt-4">
+                <BarChart3Icon className="w-4 h-4 mr-2" />
+                View Analytics
               </Button>
             )}
           </div>

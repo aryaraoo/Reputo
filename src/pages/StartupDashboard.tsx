@@ -13,6 +13,7 @@ export const StartupDashboard = () => {
   const [insights, setInsights] = useState<MonthlyInsight[]>([]);
   const [metrics, setMetrics] = useState<BusinessMetrics | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [activeTab, setActiveTab] = useState('upload');
 
   const handleDataProcessed = (newOrders: OrderData[]) => {
     setOrders(newOrders);
@@ -70,6 +71,13 @@ export const StartupDashboard = () => {
     }));
     
     setInsights(generatedInsights);
+    
+    // Auto-switch to insights tab after processing
+    setTimeout(() => setActiveTab('insights'), 1000);
+  };
+
+  const handleViewAnalytics = () => {
+    setActiveTab('analytics');
   };
 
   return (
@@ -83,7 +91,7 @@ export const StartupDashboard = () => {
         </p>
       </div>
 
-      <Tabs defaultValue="upload" className="space-y-6">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-4 h-14">
           <TabsTrigger value="upload" className="flex items-center gap-2 text-lg font-bold">
             <Upload className="h-5 w-5" />
@@ -104,7 +112,11 @@ export const StartupDashboard = () => {
         </TabsList>
 
         <TabsContent value="upload">
-          <DataUploader onDataProcessed={handleDataProcessed} isProcessing={isProcessing} />
+          <DataUploader 
+            onDataProcessed={handleDataProcessed} 
+            isProcessing={isProcessing}
+            onViewAnalytics={handleViewAnalytics}
+          />
         </TabsContent>
 
         <TabsContent value="insights">
