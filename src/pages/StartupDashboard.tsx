@@ -6,6 +6,7 @@ import { InteractiveCharts } from '@/components/dashboard/InteractiveCharts';
 import { CompetitorAnalysis } from '@/components/competitor/CompetitorAnalysis';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TrendingUp, BarChart3, Search, Upload } from 'lucide-react';
+import { DataProcessor } from '@/lib/dataProcessing';
 import type { OrderData, MonthlyInsight, BusinessMetrics } from '@/types/business';
 
 export const StartupDashboard = () => {
@@ -16,61 +17,19 @@ export const StartupDashboard = () => {
   const [activeTab, setActiveTab] = useState('upload');
 
   const handleDataProcessed = (newOrders: OrderData[]) => {
+    console.log('Processing data:', newOrders.length, 'orders');
     setOrders(newOrders);
     
-    // Generate monthly insights for charts
-    const monthlyData = new Map();
-    const productData = new Map();
-    
-    newOrders.forEach(order => {
-      const date = new Date(order.date);
-      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-      const monthName = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-      
-      // Monthly aggregation
-      if (!monthlyData.has(monthKey)) {
-        monthlyData.set(monthKey, {
-          month: monthName,
-          revenue: 0,
-          orders: 0,
-          aov: 0
-        });
-      }
-      
-      const monthData = monthlyData.get(monthKey);
-      monthData.revenue += order.amount;
-      monthData.orders += 1;
-      monthData.aov = monthData.revenue / monthData.orders;
-      
-      // Product aggregation
-      if (!productData.has(order.product)) {
-        productData.set(order.product, {
-          product: order.product,
-          revenue: 0,
-          quantity: 0
-        });
-      }
-      
-      const prodData = productData.get(order.product);
-      prodData.revenue += order.amount;
-      prodData.quantity += order.quantity;
-    });
-    
-    // Generate fake insights structure for Business Insights component
-    const generatedInsights: MonthlyInsight[] = Array.from(monthlyData.values()).map((data, index) => ({
-      month: data.month,
-      year: new Date().getFullYear(),
-      total_revenue: data.revenue,
-      total_orders: data.orders,
-      avg_order_value: data.aov,
-      top_products: [],
-      trends: [],
-      recommendations: [],
-      ai_classification: 'good' as const,
-      improvement_score: 75 + Math.random() * 20
-    }));
-    
+    // Generate proper insights using DataProcessor
+    const generatedInsights = DataProcessor.generateInsights(newOrders);
     setInsights(generatedInsights);
+    
+    // Calculate business metrics
+    const businessMetrics = DataProcessor.calculateBusinessMetrics(newOrders, generatedInsights);
+    setMetrics(businessMetrics);
+    
+    console.log('Generated insights:', generatedInsights);
+    console.log('Business metrics:', businessMetrics);
     
     // Auto-switch to insights tab after processing
     setTimeout(() => setActiveTab('insights'), 1000);
@@ -120,12 +79,12 @@ export const StartupDashboard = () => {
         </TabsContent>
 
         <TabsContent value="insights">
-          {orders.length > 0 ? (
+          {orders.length > 0 && metrics ? (
             <BusinessInsights 
               revenue={orders.reduce((sum, order) => sum + order.amount, 0)}
               orders={orders.length}
               products={new Set(orders.map(o => o.product)).size}
-              revenueGrowth={10}
+              revenueGrowth={metrics.revenue_growth}
             />
           ) : (
             <Card className="premium-card">
@@ -140,7 +99,7 @@ export const StartupDashboard = () => {
         </TabsContent>
 
         <TabsContent value="analytics">
-          {orders.length > 0 ? (
+          {orders.length > 0 && insights.length > 0 ? (
             <InteractiveCharts 
               chartData={insights.map(insight => ({
                 month: insight.month,
@@ -148,14 +107,21 @@ export const StartupDashboard = () => {
                 orders: insight.total_orders,
                 aov: insight.avg_order_value
               }))}
-              productData={Array.from(new Set(orders.map(o => o.product))).map(product => {
-                const productOrders = orders.filter(o => o.product === product);
-                return {
+              productData={(() => {
+                const productMap = new Map<string, { revenue: number; quantity: number }>();
+                orders.forEach(order => {
+                  const existing = productMap.get(order.product) || { revenue: 0, quantity: 0 };
+                  productMap.set(order.product, {
+                    revenue: existing.revenue + order.amount,
+                    quantity: existing.quantity + order.quantity
+                  });
+                });
+                return Array.from(productMap.entries()).map(([product, stats]) => ({
                   product,
-                  revenue: productOrders.reduce((sum, o) => sum + o.amount, 0),
-                  quantity: productOrders.reduce((sum, o) => sum + o.quantity, 0)
-                };
-              })}
+                  revenue: stats.revenue,
+                  quantity: stats.quantity
+                })).sort((a, b) => b.revenue - a.revenue);
+              })()}
             />
           ) : (
             <Card className="premium-card">
