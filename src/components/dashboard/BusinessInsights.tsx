@@ -67,20 +67,20 @@ export const BusinessInsights = ({ revenue, orders, products, revenueGrowth }: B
 
   const getInsightColor = (type: string) => {
     switch (type) {
-      case 'opportunity': return 'from-blue-500/20 to-cyan-500/20 border-blue-500/30';
-      case 'warning': return 'from-orange-500/20 to-red-500/20 border-orange-500/30';
-      case 'success': return 'from-green-500/20 to-emerald-500/20 border-green-500/30';
-      case 'innovation': return 'from-purple-500/20 to-pink-500/20 border-purple-500/30';
-      default: return 'from-gray-500/20 to-gray-600/20 border-gray-500/30';
+      case 'opportunity': return 'from-primary/20 to-info/20 border-primary/30';
+      case 'warning': return 'from-warning/20 to-destructive/20 border-warning/30';
+      case 'success': return 'from-success/20 to-success/10 border-success/30';
+      case 'innovation': return 'from-primary/20 to-accent/20 border-primary/30';
+      default: return 'from-muted/20 to-muted/10 border-muted/30';
     }
   };
 
   const getUrgencyColor = (urgency: string) => {
     switch (urgency) {
-      case 'high': return 'bg-red-500/20 text-red-400 border-red-500/30';
-      case 'medium': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
-      case 'low': return 'bg-green-500/20 text-green-400 border-green-500/30';
-      default: return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
+      case 'high': return 'bg-destructive/20 text-destructive border-destructive/30';
+      case 'medium': return 'bg-warning/20 text-warning-foreground border-warning/30';
+      case 'low': return 'bg-success/20 text-success-foreground border-success/30';
+      default: return 'bg-muted/20 text-muted-foreground border-muted/30';
     }
   };
 
@@ -115,27 +115,27 @@ export const BusinessInsights = ({ revenue, orders, products, revenueGrowth }: B
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="text-center p-4 bg-white/5 rounded-lg">
-                <TargetIcon className="w-8 h-8 mx-auto mb-2 text-blue-400" />
-                <div className="text-lg font-semibold text-blue-400">Revenue</div>
+              <div className="text-center p-4 bg-card/50 rounded-lg border border-border/50">
+                <TargetIcon className="w-8 h-8 mx-auto mb-2 text-primary" />
+                <div className="text-lg font-semibold text-primary">Revenue</div>
                 <div className="text-sm text-muted-foreground">Growth Rate</div>
                 <div className="text-2xl font-bold mt-1">{revenueGrowth.toFixed(1)}%</div>
               </div>
-              <div className="text-center p-4 bg-white/5 rounded-lg">
-                <UsersIcon className="w-8 h-8 mx-auto mb-2 text-green-400" />
-                <div className="text-lg font-semibold text-green-400">Customer</div>
+              <div className="text-center p-4 bg-card/50 rounded-lg border border-border/50">
+                <UsersIcon className="w-8 h-8 mx-auto mb-2 text-success" />
+                <div className="text-lg font-semibold text-success">Customer</div>
                 <div className="text-sm text-muted-foreground">Acquisition</div>
                 <div className="text-2xl font-bold mt-1">{Math.round(orders * 0.7)}</div>
               </div>
-              <div className="text-center p-4 bg-white/5 rounded-lg">
-                <ShoppingCartIcon className="w-8 h-8 mx-auto mb-2 text-purple-400" />
-                <div className="text-lg font-semibold text-purple-400">Product</div>
+              <div className="text-center p-4 bg-card/50 rounded-lg border border-border/50">
+                <ShoppingCartIcon className="w-8 h-8 mx-auto mb-2 text-info" />
+                <div className="text-lg font-semibold text-info">Product</div>
                 <div className="text-sm text-muted-foreground">Performance</div>
                 <div className="text-2xl font-bold mt-1">{Math.round(products * 1.2)}</div>
               </div>
-              <div className="text-center p-4 bg-white/5 rounded-lg">
-                <StarIcon className="w-8 h-8 mx-auto mb-2 text-yellow-400" />
-                <div className="text-lg font-semibold text-yellow-400">Market</div>
+              <div className="text-center p-4 bg-card/50 rounded-lg border border-border/50">
+                <StarIcon className="w-8 h-8 mx-auto mb-2 text-warning" />
+                <div className="text-lg font-semibold text-warning">Market</div>
                 <div className="text-sm text-muted-foreground">Position</div>
                 <div className="text-2xl font-bold mt-1">A+</div>
               </div>

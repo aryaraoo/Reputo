@@ -18,21 +18,31 @@ export const StartupDashboard = () => {
 
   const handleDataProcessed = (newOrders: OrderData[]) => {
     console.log('Processing data:', newOrders.length, 'orders');
-    setOrders(newOrders);
+    setIsProcessing(true);
     
-    // Generate proper insights using DataProcessor
-    const generatedInsights = DataProcessor.generateInsights(newOrders);
-    setInsights(generatedInsights);
-    
-    // Calculate business metrics
-    const businessMetrics = DataProcessor.calculateBusinessMetrics(newOrders, generatedInsights);
-    setMetrics(businessMetrics);
-    
-    console.log('Generated insights:', generatedInsights);
-    console.log('Business metrics:', businessMetrics);
-    
-    // Auto-switch to insights tab after processing
-    setTimeout(() => setActiveTab('insights'), 1000);
+    try {
+      setOrders(newOrders);
+      
+      // Generate proper insights using DataProcessor
+      const generatedInsights = DataProcessor.generateInsights(newOrders);
+      setInsights(generatedInsights);
+      
+      // Calculate business metrics
+      const businessMetrics = DataProcessor.calculateBusinessMetrics(newOrders, generatedInsights);
+      setMetrics(businessMetrics);
+      
+      console.log('Generated insights:', generatedInsights);
+      console.log('Business metrics:', businessMetrics);
+      
+      // Auto-switch to insights tab after processing
+      setTimeout(() => {
+        setActiveTab('insights');
+        setIsProcessing(false);
+      }, 1000);
+    } catch (error) {
+      console.error('Error processing data:', error);
+      setIsProcessing(false);
+    }
   };
 
   const handleViewAnalytics = () => {
@@ -120,7 +130,7 @@ export const StartupDashboard = () => {
                   product,
                   revenue: stats.revenue,
                   quantity: stats.quantity
-                })).sort((a, b) => b.revenue - a.revenue);
+                })).sort((a, b) => b.revenue - a.revenue).slice(0, 8);
               })()}
             />
           ) : (

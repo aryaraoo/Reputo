@@ -34,7 +34,16 @@ export const InteractiveCharts = ({ chartData, productData }: InteractiveChartsP
   const [activeChart, setActiveChart] = useState('revenue');
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  const colors = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#06b6d4', '#84cc16', '#f97316'];
+  const colors = [
+    'hsl(var(--success))',
+    'hsl(var(--primary))', 
+    'hsl(var(--info))',
+    'hsl(var(--warning))',
+    'hsl(var(--destructive))',
+    'hsl(var(--accent))',
+    'hsl(var(--secondary))',
+    'hsl(var(--muted))'
+  ];
 
   const chartTypes = [
     { id: 'revenue', name: 'Revenue Trends', icon: <TrendingUpIcon className="w-4 h-4" /> },
@@ -60,8 +69,8 @@ export const InteractiveCharts = ({ chartData, productData }: InteractiveChartsP
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(259 94% 51%)" stopOpacity={0.4}/>
-                  <stop offset="95%" stopColor="hsl(259 94% 51%)" stopOpacity={0}/>
+                  <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.4}/>
+                  <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
@@ -82,7 +91,7 @@ export const InteractiveCharts = ({ chartData, productData }: InteractiveChartsP
               <Area 
                 type="monotone" 
                 dataKey="revenue" 
-                stroke="hsl(259 94% 51%)" 
+                stroke="hsl(var(--primary))" 
                 strokeWidth={3}
                 fillOpacity={1} 
                 fill="url(#revenueGradient)"
@@ -108,7 +117,7 @@ export const InteractiveCharts = ({ chartData, productData }: InteractiveChartsP
               />
               <Bar 
                 dataKey="orders" 
-                fill="hsl(259 94% 51%)" 
+                fill="hsl(var(--primary))" 
                 radius={[4, 4, 0, 0]}
                 onMouseEnter={(_, index) => setHoveredIndex(index)}
                 onMouseLeave={() => setHoveredIndex(null)}
@@ -163,8 +172,8 @@ export const InteractiveCharts = ({ chartData, productData }: InteractiveChartsP
               <Radar
                 name="Performance"
                 dataKey="value"
-                stroke="hsl(259 94% 51%)"
-                fill="hsl(259 94% 51%)"
+                stroke="hsl(var(--primary))"
+                fill="hsl(var(--primary))"
                 fillOpacity={0.3}
                 strokeWidth={2}
               />
