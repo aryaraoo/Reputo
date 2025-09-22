@@ -207,7 +207,7 @@ export const DataUploader = ({ onDataProcessed, isProcessing, onViewAnalytics }:
                       <p className="font-medium">Validation Errors:</p>
                       <ul className="list-disc list-inside text-sm">
                         {validationResult.errors.map((error, index) => (
-                          <li key={index}>{error}</li>
+                          <li key={`error-${index}-${error.slice(0, 20)}`}>{error}</li>
                         ))}
                       </ul>
                     </div>
@@ -223,10 +223,10 @@ export const DataUploader = ({ onDataProcessed, isProcessing, onViewAnalytics }:
                       <p className="font-medium">Warnings:</p>
                       <ul className="list-disc list-inside text-sm">
                         {validationResult.warnings.slice(0, 5).map((warning, index) => (
-                          <li key={index}>{warning}</li>
+                          <li key={`warning-${index}-${warning.slice(0, 20)}`}>{warning}</li>
                         ))}
                         {validationResult.warnings.length > 5 && (
-                          <li>... and {validationResult.warnings.length - 5} more warnings</li>
+                          <li key="more-warnings">... and {validationResult.warnings.length - 5} more warnings</li>
                         )}
                       </ul>
                     </div>

@@ -13,25 +13,41 @@ export class DataProcessor {
           
           // Check required columns
           const requiredColumns = ['date', 'product', 'amount'];
-          const headers = Object.keys(results.data[0] || {});
+          const headers = Object.keys(results.data[0] || {}).map(h => h.toLowerCase().trim());
           
           requiredColumns.forEach(col => {
-            if (!headers.some(h => h.toLowerCase().includes(col))) {
-              errors.push(`Missing required column: ${col}`);
+            const found = headers.some(h => 
+              h === col || 
+              h.includes(col) || 
+              (col === 'date' && (h.includes('order_date') || h.includes('purchase_date') || h.includes('timestamp'))) ||
+              (col === 'product' && (h.includes('item') || h.includes('product_name') || h.includes('service'))) ||
+              (col === 'amount' && (h.includes('price') || h.includes('total') || h.includes('revenue') || h.includes('sales')))
+            );
+            if (!found) {
+              errors.push(`Missing required column: ${col}. Available columns: ${Object.keys(results.data[0] || {}).join(', ')}`);
             }
           });
 
-          // Validate data types
+          // Validate data types and find column mappings
           let validRows = 0;
+          const sampleRow = results.data[0] || {};
+          const columnMap = this.createColumnMapping(Object.keys(sampleRow));
+          
           results.data.forEach((row: any, index) => {
-            if (row.date && row.product && row.amount) {
-              if (isNaN(Date.parse(row.date))) {
-                warnings.push(`Row ${index + 1}: Invalid date format`);
-              } else if (isNaN(parseFloat(row.amount))) {
-                warnings.push(`Row ${index + 1}: Invalid amount value`);
+            const dateValue = row[columnMap.date] || row.date;
+            const productValue = row[columnMap.product] || row.product;
+            const amountValue = row[columnMap.amount] || row.amount;
+            
+            if (dateValue && productValue && amountValue) {
+              if (isNaN(Date.parse(dateValue))) {
+                warnings.push(`Row ${index + 1}: Invalid date format in column '${columnMap.date}'`);
+              } else if (isNaN(parseFloat(amountValue))) {
+                warnings.push(`Row ${index + 1}: Invalid amount value in column '${columnMap.amount}'`);
               } else {
                 validRows++;
               }
+            } else {
+              warnings.push(`Row ${index + 1}: Missing required data - Date: ${!!dateValue}, Product: ${!!productValue}, Amount: ${!!amountValue}`);
             }
           });
 
@@ -54,26 +70,55 @@ export class DataProcessor {
         skipEmptyLines: true,
         complete: (results) => {
           try {
+            // Create column mapping for flexible parsing
+            const columnMap = this.createColumnMapping(Object.keys(results.data[0] || {}));
+            
             const orders: OrderData[] = results.data
               .map((row: any, index) => {
-                if (!row.date || !row.product || !row.amount) return null;
+                const dateValue = row[columnMap.date] || row.date;
+                const productValue = row[columnMap.product] || row.product;
+                const amountValue = row[columnMap.amount] || row.amount;
+                
+                if (!dateValue || !productValue || !amountValue) return null;
+                
+                // Handle different date formats
+                let parsedDate: Date;
+                try {
+                  parsedDate = new Date(dateValue);
+                  if (isNaN(parsedDate.getTime())) {
+                    // Try parsing common formats
+                    const dateStr = dateValue.toString();
+                    if (dateStr.includes('/')) {
+                      const [month, day, year] = dateStr.split('/');
+                      parsedDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                    } else if (dateStr.includes('-')) {
+                      parsedDate = new Date(dateStr);
+                    } else {
+                      return null;
+                    }
+                  }
+                } catch {
+                  return null;
+                }
                 
                 return {
-                  id: row.id || `order_${index}`,
-                  date: new Date(row.date).toISOString().split('T')[0],
-                  product: row.product.trim(),
-                  category: row.category || 'Uncategorized',
-                  amount: parseFloat(row.amount) || 0,
-                  quantity: parseInt(row.quantity) || 1,
-                  customer_id: row.customer_id || null,
-                  region: row.region || null,
-                  channel: row.channel || 'Unknown'
+                  id: row.id || `order_${index}_${Date.now()}`,
+                  date: parsedDate.toISOString().split('T')[0],
+                  product: productValue.toString().trim(),
+                  category: row.category || row[columnMap.category] || 'Uncategorized',
+                  amount: parseFloat(amountValue) || 0,
+                  quantity: parseInt(row.quantity || row[columnMap.quantity]) || 1,
+                  customer_id: row.customer_id || row[columnMap.customer_id] || null,
+                  region: row.region || row[columnMap.region] || null,
+                  channel: row.channel || row[columnMap.channel] || 'Online'
                 };
               })
               .filter(Boolean) as OrderData[];
 
+            console.log(`Successfully parsed ${orders.length} orders from CSV`);
             resolve(orders);
           } catch (error) {
+            console.error('CSV parsing error:', error);
             reject(error);
           }
         },
@@ -247,6 +292,30 @@ export class DataProcessor {
 
   private static getMonthNumber(monthName: string): number {
     return new Date(`${monthName} 1, 2000`).getMonth();
+  }
+
+  // Helper method to create flexible column mapping
+  private static createColumnMapping(headers: string[]): Record<string, string> {
+    const lowerHeaders = headers.map(h => h.toLowerCase().trim());
+    
+    const findColumn = (patterns: string[]): string => {
+      for (const pattern of patterns) {
+        const index = lowerHeaders.findIndex(h => h === pattern || h.includes(pattern));
+        if (index !== -1) return headers[index];
+      }
+      return headers[0] || '';
+    };
+
+    return {
+      date: findColumn(['date', 'order_date', 'purchase_date', 'timestamp', 'created_at']),
+      product: findColumn(['product', 'item', 'product_name', 'service', 'title']),
+      amount: findColumn(['amount', 'price', 'total', 'revenue', 'sales', 'value', 'cost']),
+      quantity: findColumn(['quantity', 'qty', 'count', 'units']),
+      category: findColumn(['category', 'type', 'group', 'classification']),
+      customer_id: findColumn(['customer_id', 'customer', 'user_id', 'client']),
+      region: findColumn(['region', 'location', 'state', 'country', 'area']),
+      channel: findColumn(['channel', 'source', 'platform', 'medium'])
+    };
   }
 }
 
