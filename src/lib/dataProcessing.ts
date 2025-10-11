@@ -7,56 +7,99 @@ export class DataProcessor {
       Papa.parse(file, {
         header: true,
         skipEmptyLines: true,
+        preview: 100, // Only parse first 100 rows for validation
         complete: (results) => {
           const errors: string[] = [];
           const warnings: string[] = [];
           
-          // Check required columns
-          const requiredColumns = ['date', 'product', 'amount'];
-          const headers = Object.keys(results.data[0] || {}).map(h => h.toLowerCase().trim());
-          
-          requiredColumns.forEach(col => {
-            const found = headers.some(h => 
-              h === col || 
-              h.includes(col) || 
-              (col === 'date' && (h.includes('order_date') || h.includes('purchase_date') || h.includes('timestamp'))) ||
-              (col === 'product' && (h.includes('item') || h.includes('product_name') || h.includes('service'))) ||
-              (col === 'amount' && (h.includes('price') || h.includes('total') || h.includes('revenue') || h.includes('sales')))
-            );
-            if (!found) {
-              errors.push(`Missing required column: ${col}. Available columns: ${Object.keys(results.data[0] || {}).join(', ')}`);
-            }
-          });
+          if (!results.data || results.data.length === 0) {
+            errors.push('CSV file is empty or could not be parsed');
+            resolve({
+              isValid: false,
+              errors,
+              warnings,
+              processedRows: 0,
+              totalRows: 0
+            });
+            return;
+          }
 
-          // Validate data types and find column mappings
-          let validRows = 0;
-          const sampleRow = results.data[0] || {};
-          const columnMap = this.createColumnMapping(Object.keys(sampleRow));
+          // Get headers and create column mapping
+          const firstRow = results.data[0] || {};
+          const headers = Object.keys(firstRow);
           
-          results.data.forEach((row: any, index) => {
-            const dateValue = row[columnMap.date] || row.date;
-            const productValue = row[columnMap.product] || row.product;
-            const amountValue = row[columnMap.amount] || row.amount;
+          console.log('CSV Headers found:', headers);
+          
+          const columnMap = this.createColumnMapping(headers);
+          console.log('Column mapping:', columnMap);
+          
+          // Check if we found the essential columns
+          if (!columnMap.date || !columnMap.product || !columnMap.amount) {
+            errors.push(`Could not find required columns. Found columns: ${headers.join(', ')}. Required: date (or order_date, purchase_date), product (or item, product_name), amount (or price, total, sales)`);
+          }
+
+          // Validate sample data
+          let validRows = 0;
+          const maxSampleRows = Math.min(10, results.data.length);
+          
+          for (let i = 0; i < maxSampleRows; i++) {
+            const row: any = results.data[i];
+            const dateValue = row[columnMap.date];
+            const productValue = row[columnMap.product];
+            const amountValue = row[columnMap.amount];
             
             if (dateValue && productValue && amountValue) {
-              if (isNaN(Date.parse(dateValue))) {
-                warnings.push(`Row ${index + 1}: Invalid date format in column '${columnMap.date}'`);
-              } else if (isNaN(parseFloat(amountValue))) {
-                warnings.push(`Row ${index + 1}: Invalid amount value in column '${columnMap.amount}'`);
+              const parsedDate = new Date(dateValue);
+              const parsedAmount = parseFloat(String(amountValue).replace(/[^0-9.-]/g, ''));
+              
+              if (isNaN(parsedDate.getTime())) {
+                warnings.push(`Row ${i + 2}: Date '${dateValue}' could not be parsed`);
+              } else if (isNaN(parsedAmount)) {
+                warnings.push(`Row ${i + 2}: Amount '${amountValue}' is not a valid number`);
               } else {
                 validRows++;
               }
-            } else {
-              warnings.push(`Row ${index + 1}: Missing required data - Date: ${!!dateValue}, Product: ${!!productValue}, Amount: ${!!amountValue}`);
             }
-          });
+          }
 
+          console.log(`Validation: ${validRows}/${maxSampleRows} sample rows are valid`);
+
+          // If at least 50% of sample rows are valid and we have the columns, approve it
+          if (errors.length === 0 && validRows >= maxSampleRows * 0.5) {
+            resolve({
+              isValid: true,
+              errors,
+              warnings,
+              processedRows: validRows,
+              totalRows: results.data.length
+            });
+          } else if (errors.length === 0 && validRows < maxSampleRows * 0.5) {
+            errors.push(`Too many invalid rows. Only ${validRows} out of ${maxSampleRows} sample rows contain valid data.`);
+            resolve({
+              isValid: false,
+              errors,
+              warnings,
+              processedRows: validRows,
+              totalRows: results.data.length
+            });
+          } else {
+            resolve({
+              isValid: false,
+              errors,
+              warnings,
+              processedRows: validRows,
+              totalRows: results.data.length
+            });
+          }
+        },
+        error: (error) => {
+          console.error('Papa Parse error:', error);
           resolve({
-            isValid: errors.length === 0,
-            errors,
-            warnings,
-            processedRows: validRows,
-            totalRows: results.data.length
+            isValid: false,
+            errors: [`Failed to parse CSV: ${error.message}`],
+            warnings: [],
+            processedRows: 0,
+            totalRows: 0
           });
         }
       });
@@ -70,14 +113,20 @@ export class DataProcessor {
         skipEmptyLines: true,
         complete: (results) => {
           try {
+            if (!results.data || results.data.length === 0) {
+              reject(new Error('No data found in CSV file'));
+              return;
+            }
+
             // Create column mapping for flexible parsing
             const columnMap = this.createColumnMapping(Object.keys(results.data[0] || {}));
+            console.log('Parsing CSV with column map:', columnMap);
             
             const orders: OrderData[] = results.data
               .map((row: any, index) => {
-                const dateValue = row[columnMap.date] || row.date;
-                const productValue = row[columnMap.product] || row.product;
-                const amountValue = row[columnMap.amount] || row.amount;
+                const dateValue = row[columnMap.date];
+                const productValue = row[columnMap.product];
+                const amountValue = row[columnMap.amount];
                 
                 if (!dateValue || !productValue || !amountValue) return null;
                 
@@ -87,10 +136,20 @@ export class DataProcessor {
                   parsedDate = new Date(dateValue);
                   if (isNaN(parsedDate.getTime())) {
                     // Try parsing common formats
-                    const dateStr = dateValue.toString();
+                    const dateStr = dateValue.toString().trim();
                     if (dateStr.includes('/')) {
-                      const [month, day, year] = dateStr.split('/');
-                      parsedDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                      const parts = dateStr.split('/');
+                      if (parts.length === 3) {
+                        // Try MM/DD/YYYY or DD/MM/YYYY
+                        const [p1, p2, p3] = parts.map(p => parseInt(p));
+                        if (p3 > 31) {
+                          // Assume MM/DD/YYYY
+                          parsedDate = new Date(p3, p1 - 1, p2);
+                        } else {
+                          // Assume DD/MM/YYYY
+                          parsedDate = new Date(p3, p2 - 1, p1);
+                        }
+                      }
                     } else if (dateStr.includes('-')) {
                       parsedDate = new Date(dateStr);
                     } else {
@@ -101,28 +160,43 @@ export class DataProcessor {
                   return null;
                 }
                 
+                // Clean amount value (remove currency symbols, commas)
+                const cleanAmount = String(amountValue).replace(/[^0-9.-]/g, '');
+                const parsedAmount = parseFloat(cleanAmount);
+                
+                if (isNaN(parsedAmount)) return null;
+                
                 return {
                   id: row.id || `order_${index}_${Date.now()}`,
                   date: parsedDate.toISOString().split('T')[0],
                   product: productValue.toString().trim(),
-                  category: row.category || row[columnMap.category] || 'Uncategorized',
-                  amount: parseFloat(amountValue) || 0,
-                  quantity: parseInt(row.quantity || row[columnMap.quantity]) || 1,
-                  customer_id: row.customer_id || row[columnMap.customer_id] || null,
-                  region: row.region || row[columnMap.region] || null,
-                  channel: row.channel || row[columnMap.channel] || 'Online'
+                  category: row[columnMap.category] || 'Uncategorized',
+                  amount: parsedAmount,
+                  quantity: parseInt(row[columnMap.quantity]) || 1,
+                  customer_id: row[columnMap.customer_id] || null,
+                  region: row[columnMap.region] || null,
+                  channel: row[columnMap.channel] || 'Online'
                 };
               })
               .filter(Boolean) as OrderData[];
 
-            console.log(`Successfully parsed ${orders.length} orders from CSV`);
+            console.log(`Successfully parsed ${orders.length} orders from ${results.data.length} rows`);
+            
+            if (orders.length === 0) {
+              reject(new Error('No valid orders could be parsed from the CSV file'));
+              return;
+            }
+            
             resolve(orders);
           } catch (error) {
             console.error('CSV parsing error:', error);
             reject(error);
           }
         },
-        error: reject
+        error: (error) => {
+          console.error('Papa Parse error:', error);
+          reject(error);
+        }
       });
     });
   }
@@ -300,21 +374,25 @@ export class DataProcessor {
     
     const findColumn = (patterns: string[]): string => {
       for (const pattern of patterns) {
-        const index = lowerHeaders.findIndex(h => h === pattern || h.includes(pattern));
+        const index = lowerHeaders.findIndex(h => 
+          h === pattern || 
+          h.includes(pattern) ||
+          h.replace(/[^a-z0-9]/g, '').includes(pattern.replace(/[^a-z0-9]/g, ''))
+        );
         if (index !== -1) return headers[index];
       }
-      return headers[0] || '';
+      return '';
     };
 
     return {
-      date: findColumn(['date', 'order_date', 'purchase_date', 'timestamp', 'created_at']),
-      product: findColumn(['product', 'item', 'product_name', 'service', 'title']),
-      amount: findColumn(['amount', 'price', 'total', 'revenue', 'sales', 'value', 'cost']),
-      quantity: findColumn(['quantity', 'qty', 'count', 'units']),
-      category: findColumn(['category', 'type', 'group', 'classification']),
-      customer_id: findColumn(['customer_id', 'customer', 'user_id', 'client']),
-      region: findColumn(['region', 'location', 'state', 'country', 'area']),
-      channel: findColumn(['channel', 'source', 'platform', 'medium'])
+      date: findColumn(['date', 'orderdate', 'purchasedate', 'timestamp', 'createdat', 'time', 'datetime']),
+      product: findColumn(['product', 'item', 'productname', 'service', 'title', 'name', 'description']),
+      amount: findColumn(['amount', 'price', 'total', 'revenue', 'sales', 'value', 'cost', 'sum']),
+      quantity: findColumn(['quantity', 'qty', 'count', 'units', 'number']),
+      category: findColumn(['category', 'type', 'group', 'classification', 'class']),
+      customer_id: findColumn(['customerid', 'customer', 'userid', 'client', 'clientid']),
+      region: findColumn(['region', 'location', 'state', 'country', 'area', 'city']),
+      channel: findColumn(['channel', 'source', 'platform', 'medium', 'method'])
     };
   }
 }
