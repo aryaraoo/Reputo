@@ -50,37 +50,73 @@ export const StartupDashboard = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 space-y-8">
-      <div className="text-center space-y-4">
-        <h1 className="text-5xl font-black bg-gradient-primary bg-clip-text text-transparent">
+    <div className="container mx-auto px-4 py-8 space-y-8 animate-fade-in">
+      <div className="text-center space-y-4 mb-8">
+        <h1 className="text-6xl font-black bg-gradient-primary bg-clip-text text-transparent mb-4">
           Startup Analytics Hub
         </h1>
         <p className="text-xl font-bold text-muted-foreground max-w-3xl mx-auto">
           Upload your business data to get AI-powered insights, competitor analysis, and growth recommendations for your existing startup.
         </p>
+        {orders.length > 0 && (
+          <div className="flex items-center justify-center gap-6 mt-6">
+            <div className="text-center">
+              <div className="text-3xl font-black text-primary">{orders.length}</div>
+              <div className="text-sm font-bold text-muted-foreground">Total Orders</div>
+            </div>
+            <div className="h-12 w-px bg-border" />
+            <div className="text-center">
+              <div className="text-3xl font-black text-success">₹{orders.reduce((sum, order) => sum + order.amount, 0).toLocaleString('en-IN')}</div>
+              <div className="text-sm font-bold text-muted-foreground">Total Revenue</div>
+            </div>
+            <div className="h-12 w-px bg-border" />
+            <div className="text-center">
+              <div className="text-3xl font-black text-info">{new Set(orders.map(o => o.product)).size}</div>
+              <div className="text-sm font-bold text-muted-foreground">Products</div>
+            </div>
+          </div>
+        )}
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 h-14">
-          <TabsTrigger value="upload" className="flex items-center gap-2 text-lg font-bold">
+        <TabsList className="grid w-full grid-cols-4 h-16 p-2 bg-card/50 backdrop-blur-sm border-2 border-border/50 shadow-lg">
+          <TabsTrigger 
+            value="upload" 
+            className="flex items-center gap-2 text-base font-black transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg hover:bg-muted/50"
+          >
             <Upload className="h-5 w-5" />
-            Data Upload
+            <span className="hidden sm:inline">Data Upload</span>
+            <span className="sm:hidden">Upload</span>
           </TabsTrigger>
-          <TabsTrigger value="insights" className="flex items-center gap-2 text-lg font-bold">
+          <TabsTrigger 
+            value="insights" 
+            className="flex items-center gap-2 text-base font-black transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg hover:bg-muted/50"
+            disabled={orders.length === 0}
+          >
             <TrendingUp className="h-5 w-5" />
-            Business Insights
+            <span className="hidden sm:inline">Insights</span>
+            <span className="sm:hidden">Insights</span>
           </TabsTrigger>
-          <TabsTrigger value="analytics" className="flex items-center gap-2 text-lg font-bold">
+          <TabsTrigger 
+            value="analytics" 
+            className="flex items-center gap-2 text-base font-black transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg hover:bg-muted/50"
+            disabled={orders.length === 0}
+          >
             <BarChart3 className="h-5 w-5" />
-            Analytics
+            <span className="hidden sm:inline">Analytics</span>
+            <span className="sm:hidden">Charts</span>
           </TabsTrigger>
-          <TabsTrigger value="competitors" className="flex items-center gap-2 text-lg font-bold">
+          <TabsTrigger 
+            value="competitors" 
+            className="flex items-center gap-2 text-base font-black transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg hover:bg-muted/50"
+          >
             <Search className="h-5 w-5" />
-            Competitor Analysis
+            <span className="hidden sm:inline">Competitors</span>
+            <span className="sm:hidden">Compete</span>
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="upload">
+        <TabsContent value="upload" className="animate-fade-in">
           <DataUploader 
             onDataProcessed={handleDataProcessed} 
             isProcessing={isProcessing}
@@ -88,68 +124,76 @@ export const StartupDashboard = () => {
           />
         </TabsContent>
 
-        <TabsContent value="insights">
+        <TabsContent value="insights" className="animate-fade-in">
           {orders.length > 0 && metrics ? (
-            <BusinessInsights 
-              revenue={orders.reduce((sum, order) => sum + order.amount, 0)}
-              orders={orders.length}
-              products={new Set(orders.map(o => o.product)).size}
-              revenueGrowth={metrics.revenue_growth}
-            />
+            <div className="animate-scale-in">
+              <BusinessInsights 
+                revenue={orders.reduce((sum, order) => sum + order.amount, 0)}
+                orders={orders.length}
+                products={new Set(orders.map(o => o.product)).size}
+                revenueGrowth={metrics.revenue_growth}
+              />
+            </div>
           ) : (
-            <Card className="premium-card">
-              <CardHeader className="text-center">
-                <CardTitle className="text-2xl font-black">No Data Available</CardTitle>
-                <CardDescription className="text-lg font-bold">
-                  Please upload your business data first to view detailed insights and analytics.
+            <Card className="premium-card border-2 border-dashed border-border/50">
+              <CardHeader className="text-center py-16">
+                <TrendingUp className="h-16 w-16 mx-auto mb-4 text-muted-foreground/30" />
+                <CardTitle className="text-3xl font-black text-muted-foreground">No Data Available</CardTitle>
+                <CardDescription className="text-lg font-bold mt-4 max-w-md mx-auto">
+                  Please upload your business data first to unlock AI-powered insights and analytics.
                 </CardDescription>
               </CardHeader>
             </Card>
           )}
         </TabsContent>
 
-        <TabsContent value="analytics">
+        <TabsContent value="analytics" className="animate-fade-in">
           {orders.length > 0 && insights.length > 0 ? (
-            <InteractiveCharts 
-              chartData={insights.map(insight => ({
-                month: insight.month,
-                revenue: insight.total_revenue,
-                orders: insight.total_orders,
-                aov: insight.avg_order_value
-              }))}
-              productData={(() => {
-                const productMap = new Map<string, { revenue: number; quantity: number }>();
-                orders.forEach(order => {
-                  const existing = productMap.get(order.product) || { revenue: 0, quantity: 0 };
-                  productMap.set(order.product, {
-                    revenue: existing.revenue + order.amount,
-                    quantity: existing.quantity + order.quantity
+            <div className="animate-scale-in">
+              <InteractiveCharts 
+                chartData={insights.map(insight => ({
+                  month: insight.month,
+                  revenue: insight.total_revenue,
+                  orders: insight.total_orders,
+                  aov: insight.avg_order_value
+                }))}
+                productData={(() => {
+                  const productMap = new Map<string, { revenue: number; quantity: number }>();
+                  orders.forEach(order => {
+                    const existing = productMap.get(order.product) || { revenue: 0, quantity: 0 };
+                    productMap.set(order.product, {
+                      revenue: existing.revenue + order.amount,
+                      quantity: existing.quantity + order.quantity
+                    });
                   });
-                });
-                return Array.from(productMap.entries()).map(([product, stats]) => ({
-                  product,
-                  revenue: stats.revenue,
-                  quantity: stats.quantity
-                })).sort((a, b) => b.revenue - a.revenue).slice(0, 8);
-              })()}
-            />
+                  return Array.from(productMap.entries()).map(([product, stats]) => ({
+                    product,
+                    revenue: stats.revenue,
+                    quantity: stats.quantity
+                  })).sort((a, b) => b.revenue - a.revenue).slice(0, 8);
+                })()}
+              />
+            </div>
           ) : (
-            <Card className="premium-card">
-              <CardHeader className="text-center">
-                <CardTitle className="text-2xl font-black">No Data Available</CardTitle>
-                <CardDescription className="text-lg font-bold">
-                  Please upload your business data first to view interactive analytics.
+            <Card className="premium-card border-2 border-dashed border-border/50">
+              <CardHeader className="text-center py-16">
+                <BarChart3 className="h-16 w-16 mx-auto mb-4 text-muted-foreground/30" />
+                <CardTitle className="text-3xl font-black text-muted-foreground">No Analytics Data</CardTitle>
+                <CardDescription className="text-lg font-bold mt-4 max-w-md mx-auto">
+                  Please upload your business data first to view interactive charts and analytics dashboards.
                 </CardDescription>
               </CardHeader>
             </Card>
           )}
         </TabsContent>
 
-        <TabsContent value="competitors">
-          <CompetitorAnalysis 
-            businessData={orders} 
-            productType={orders.length > 0 ? orders[0]?.product : undefined}
-          />
+        <TabsContent value="competitors" className="animate-fade-in">
+          <div className="animate-scale-in">
+            <CompetitorAnalysis 
+              businessData={orders} 
+              productType={orders.length > 0 ? orders[0]?.product : undefined}
+            />
+          </div>
         </TabsContent>
       </Tabs>
     </div>

@@ -202,32 +202,37 @@ export const InteractiveCharts = ({ chartData, productData }: InteractiveChartsP
       transition={{ duration: 0.6 }}
       className="space-y-6"
     >
-      <Card className="premium-card p-6">
-        <div className="flex flex-col space-y-4 mb-6">
+      <Card className="premium-card p-8 border-2 border-primary/10 shadow-xl">
+        <div className="flex flex-col space-y-6 mb-8">
           <div className="flex items-center justify-between">
-            <h3 className="text-xl font-bold bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">
-              Interactive Analytics Dashboard
-            </h3>
-            <Badge variant="outline" className="text-xs">
-              Real-time Data
+            <div>
+              <h3 className="text-3xl font-black bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+                Interactive Analytics Dashboard
+              </h3>
+              <p className="text-sm font-bold text-muted-foreground mt-2">
+                Explore your business metrics with powerful visualizations
+              </p>
+            </div>
+            <Badge variant="outline" className="text-xs font-bold px-3 py-1 bg-success/10 border-success/30 text-success">
+              ● Real-time Data
             </Badge>
           </div>
           
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             {chartTypes.map((type) => (
               <motion.button
                 key={type.id}
                 onClick={() => setActiveChart(type.id)}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all duration-300 ${
+                className={`flex items-center space-x-2 px-5 py-3 rounded-xl font-bold transition-all duration-300 ${
                   activeChart === type.id
-                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/25'
-                    : 'bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground'
+                    ? 'bg-gradient-primary text-primary-foreground shadow-lg shadow-primary/30 scale-105'
+                    : 'bg-card border-2 border-border/50 hover:border-primary/30 hover:bg-muted/50 text-muted-foreground hover:text-foreground'
                 }`}
-                whileHover={{ scale: 1.05 }}
+                whileHover={{ scale: 1.05, y: -2 }}
                 whileTap={{ scale: 0.95 }}
               >
                 {type.icon}
-                <span className="text-sm font-medium">{type.name}</span>
+                <span className="text-sm">{type.name}</span>
               </motion.button>
             ))}
           </div>
@@ -238,20 +243,20 @@ export const InteractiveCharts = ({ chartData, productData }: InteractiveChartsP
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5 }}
-          className="relative"
+          className="relative bg-gradient-to-br from-muted/20 to-muted/5 rounded-xl p-6 border border-border/50"
         >
           {renderChart()}
           
           {/* Interactive overlay */}
-          <div className="absolute top-4 right-4 space-y-2">
+          <div className="absolute top-6 right-6 space-y-3">
             {activeChart === 'revenue' && (
               <motion.div
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
-                className="bg-primary/10 backdrop-blur-sm rounded-lg p-3 border border-primary/20"
+                className="bg-success/20 backdrop-blur-md rounded-xl p-4 border-2 border-success/30 shadow-lg"
               >
-                <div className="text-xs text-muted-foreground">Avg Growth Rate</div>
-                <div className="text-lg font-bold text-primary">+12.5%</div>
+                <div className="text-xs font-bold text-success/80 uppercase tracking-wide">Avg Growth</div>
+                <div className="text-2xl font-black text-success mt-1">+12.5%</div>
               </motion.div>
             )}
             
@@ -259,10 +264,32 @@ export const InteractiveCharts = ({ chartData, productData }: InteractiveChartsP
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="bg-secondary/80 backdrop-blur-sm rounded-lg p-3 border border-border"
+                className="bg-card/90 backdrop-blur-md rounded-xl p-4 border-2 border-border shadow-lg"
               >
-                <div className="text-xs text-muted-foreground">Selected Month</div>
-                <div className="text-sm font-medium">Detailed Analysis</div>
+                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wide">Selected</div>
+                <div className="text-sm font-bold text-foreground mt-1">Detailed View</div>
+              </motion.div>
+            )}
+            
+            {activeChart === 'distribution' && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="bg-primary/20 backdrop-blur-md rounded-xl p-4 border-2 border-primary/30 shadow-lg"
+              >
+                <div className="text-xs font-bold text-primary/80 uppercase tracking-wide">Top 6</div>
+                <div className="text-sm font-bold text-primary mt-1">Products</div>
+              </motion.div>
+            )}
+            
+            {activeChart === 'radar' && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="bg-info/20 backdrop-blur-md rounded-xl p-4 border-2 border-info/30 shadow-lg"
+              >
+                <div className="text-xs font-bold text-info/80 uppercase tracking-wide">Performance</div>
+                <div className="text-sm font-bold text-info mt-1">Score: 81%</div>
               </motion.div>
             )}
           </div>
