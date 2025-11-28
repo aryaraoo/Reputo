@@ -58,18 +58,18 @@ const Auth = () => {
     }
     setIsLoading(false);
   };
-  return <div className="min-h-screen bg-gradient-blue-pink flex items-center justify-center p-4">
+  return <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <h1 className="font-bold text-pink-400 text-5xl">REPUTO</h1>
-          <p className="text-pink-500">AI-Powered Business Intelligence Platform</p>
+          <h1 className="text-4xl font-bold text-primary">Reputo</h1>
+          <p className="text-muted-foreground">Business insights made simple</p>
         </div>
 
-        <Card className="premium-card">
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl text-center">Get Started</CardTitle>
+        <Card className="border-2">
+          <CardHeader className="space-y-2">
+            <CardTitle className="text-2xl text-center">Welcome</CardTitle>
             <CardDescription className="text-center">
-              Choose your authentication method
+              Sign in to your account or create a new one
             </CardDescription>
           </CardHeader>
           <CardContent>

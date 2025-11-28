@@ -3,9 +3,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { DataUploader } from '@/components/upload/DataUploader';
 import { BusinessInsights } from '@/components/dashboard/BusinessInsights';
 import { InteractiveCharts } from '@/components/dashboard/InteractiveCharts';
-import { CompetitorAnalysis } from '@/components/competitor/CompetitorAnalysis';
+// import { CompetitorAnalysis } from '@/components/competitor/CompetitorAnalysis';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { TrendingUp, BarChart3, Search, Upload } from 'lucide-react';
+import { TrendingUp, BarChart3, Upload } from 'lucide-react';
 import { DataProcessor } from '@/lib/dataProcessing';
 import type { OrderData, MonthlyInsight, BusinessMetrics } from '@/types/business';
 
@@ -79,7 +79,7 @@ export const StartupDashboard = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 h-16 p-2 bg-card/50 backdrop-blur-sm border-2 border-border/50 shadow-lg">
+        <TabsList className="grid w-full grid-cols-3 h-16 p-2 bg-card/50 backdrop-blur-sm border-2 border-border/50 shadow-lg">
           <TabsTrigger 
             value="upload" 
             className="flex items-center gap-2 text-base font-black transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg hover:bg-muted/50"
@@ -106,14 +106,14 @@ export const StartupDashboard = () => {
             <span className="hidden sm:inline">Analytics</span>
             <span className="sm:hidden">Charts</span>
           </TabsTrigger>
-          <TabsTrigger 
+          {/* <TabsTrigger 
             value="competitors" 
             className="flex items-center gap-2 text-base font-black transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg hover:bg-muted/50"
           >
             <Search className="h-5 w-5" />
             <span className="hidden sm:inline">Competitors</span>
             <span className="sm:hidden">Compete</span>
-          </TabsTrigger>
+          </TabsTrigger> */}
         </TabsList>
 
         <TabsContent value="upload" className="animate-fade-in">
@@ -187,14 +187,14 @@ export const StartupDashboard = () => {
           )}
         </TabsContent>
 
-        <TabsContent value="competitors" className="animate-fade-in">
+        {/* <TabsContent value="competitors" className="animate-fade-in">
           <div className="animate-scale-in">
             <CompetitorAnalysis 
               businessData={orders} 
               productType={orders.length > 0 ? orders[0]?.product : undefined}
             />
           </div>
-        </TabsContent>
+        </TabsContent> */}
       </Tabs>
     </div>
   );

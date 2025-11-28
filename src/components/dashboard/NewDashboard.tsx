@@ -6,8 +6,8 @@ import { BusinessInsights } from './BusinessInsights';
 import { InteractiveCharts } from './InteractiveCharts';
 import { FloatingChatBot } from '@/components/chat/FloatingChatBot';
 import { EntrepreneurGuidance } from '@/components/entrepreneur/EntrepreneurGuidance';
-import { CompetitorAnalysis } from '@/components/competitor/CompetitorAnalysis';
-import { BarChart3, Upload, MessageSquare, TrendingUp, Rocket, Search } from 'lucide-react';
+// import { CompetitorAnalysis } from '@/components/competitor/CompetitorAnalysis';
+import { BarChart3, Upload, MessageSquare, TrendingUp, Rocket } from 'lucide-react';
 import type { OrderData, MonthlyInsight, BusinessMetrics } from '@/types/business';
 
 export const Dashboard = () => {
@@ -35,7 +35,7 @@ export const Dashboard = () => {
       </div>
 
       <Tabs defaultValue="guidance" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="guidance" className="flex items-center gap-2 text-large">
             <Rocket className="h-4 w-4" />
             Start Here
@@ -52,10 +52,10 @@ export const Dashboard = () => {
             <BarChart3 className="h-4 w-4" />
             Analytics
           </TabsTrigger>
-          <TabsTrigger value="competitors" className="flex items-center gap-2 text-large">
+          {/* <TabsTrigger value="competitors" className="flex items-center gap-2 text-large">
             <Search className="h-4 w-4" />
             Competitors
-          </TabsTrigger>
+          </TabsTrigger> */}
           <TabsTrigger value="chat" className="flex items-center gap-2 text-large">
             <MessageSquare className="h-4 w-4" />
             AI Chat
@@ -113,19 +113,19 @@ export const Dashboard = () => {
           )}
         </TabsContent>
 
-        <TabsContent value="competitors">
+        {/* <TabsContent value="competitors">
           <CompetitorAnalysis 
             businessData={orders} 
             productType={orders.length > 0 ? orders[0]?.product : undefined}
           />
-        </TabsContent>
+        </TabsContent> */}
 
         <TabsContent value="chat">
           <Card className="premium-card">
             <CardHeader>
-              <CardTitle className="text-xl">AI Business Assistant</CardTitle>
+              <CardTitle className="text-xl">Reputo AI Assistant</CardTitle>
               <CardDescription className="text-large">
-                Chat with our AI to get personalized business advice, competitor analysis, and growth strategies
+                Chat with Reputo to get personalized business advice, competitor analysis, and growth strategies
               </CardDescription>
             </CardHeader>
             <CardContent>

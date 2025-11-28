@@ -10,92 +10,109 @@ export const HomePage = () => {
   return (
     <div className="container mx-auto px-4 py-12 space-y-12">
       {/* Hero Section */}
-      <div className="text-center space-y-6">
-        <h1 className="text-6xl font-black bg-gradient-primary bg-clip-text text-transparent">
-          Choose Your Business Journey
+      <div className="text-center space-y-4 max-w-4xl mx-auto">
+        <h1 className="text-4xl md:text-5xl font-bold text-primary">
+          Welcome to Reputo
         </h1>
-        <p className="text-2xl font-bold text-muted-foreground max-w-4xl mx-auto">
-          Whether you're starting from scratch or scaling your existing startup, 
-          we have the perfect AI-powered tools for your business success.
+        <p className="text-xl text-muted-foreground leading-relaxed">
+          Whether you're just starting out or already running a business, we're here to help you grow. Choose your path below.
         </p>
       </div>
 
       {/* Journey Cards */}
-      <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+      <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
         {/* New Entrepreneur Path */}
-        <Card className="premium-card hover-lift group cursor-pointer" onClick={() => navigate('/entrepreneur')}>
+        <Card className="border-2 hover:shadow-lg transition-all cursor-pointer group" onClick={() => navigate('/entrepreneur')}>
           <CardHeader className="text-center space-y-4">
-            <div className="mx-auto w-20 h-20 rounded-full bg-gradient-primary flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Rocket className="h-10 w-10 text-white" />
+            <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+              <Rocket className="h-8 w-8 text-primary" />
             </div>
-            <CardTitle className="text-3xl font-black">New Entrepreneur</CardTitle>
-            <CardDescription className="text-lg font-bold">
-              Just starting out? No idea where to begin?
+            <CardTitle className="text-2xl font-semibold">Just Starting Out?</CardTitle>
+            <CardDescription className="text-base leading-relaxed">
+              Get help finding a business idea that fits your interests and budget
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <Brain className="h-6 w-6 text-primary" />
-                <span className="text-lg font-bold">AI-Generated Business Ideas</span>
+          <CardContent className="space-y-5">
+            <div className="space-y-3">
+              <div className="flex items-start gap-3">
+                <Brain className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="font-medium">Business idea suggestions</p>
+                  <p className="text-sm text-muted-foreground">Based on what you know and like</p>
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                <Target className="h-6 w-6 text-primary" />
-                <span className="text-lg font-bold">Personalized Guidance</span>
+              <div className="flex items-start gap-3">
+                <Target className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="font-medium">Step-by-step guidance</p>
+                  <p className="text-sm text-muted-foreground">What to do next, made simple</p>
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                <Users className="h-6 w-6 text-primary" />
-                <span className="text-lg font-bold">Market Research Assistance</span>
+              <div className="flex items-start gap-3">
+                <Users className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="font-medium">Market insights</p>
+                  <p className="text-sm text-muted-foreground">Understand your potential customers</p>
+                </div>
               </div>
             </div>
             <Button 
-              className="w-full text-lg py-6 font-black" 
+              className="w-full" 
               size="lg"
               onClick={(e) => {
                 e.stopPropagation();
                 navigate('/entrepreneur');
               }}
             >
-              Start Your Journey
+              Get Started
             </Button>
           </CardContent>
         </Card>
 
         {/* Existing Startup Path */}
-        <Card className="premium-card hover-lift group cursor-pointer" onClick={() => navigate('/startup')}>
+        <Card className="border-2 hover:shadow-lg transition-all cursor-pointer group" onClick={() => navigate('/startup')}>
           <CardHeader className="text-center space-y-4">
-            <div className="mx-auto w-20 h-20 rounded-full bg-gradient-primary flex items-center justify-center group-hover:scale-110 transition-transform">
-              <TrendingUp className="h-10 w-10 text-white" />
+            <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+              <TrendingUp className="h-8 w-8 text-primary" />
             </div>
-            <CardTitle className="text-3xl font-black">Existing Startup</CardTitle>
-            <CardDescription className="text-lg font-bold">
-              Already have a business? Let's scale it up!
+            <CardTitle className="text-2xl font-semibold">Already in Business?</CardTitle>
+            <CardDescription className="text-base leading-relaxed">
+              Analyze your data and get insights to grow your existing business
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <BarChart3 className="h-6 w-6 text-primary" />
-                <span className="text-lg font-bold">Business Analytics</span>
+          <CardContent className="space-y-5">
+            <div className="space-y-3">
+              <div className="flex items-start gap-3">
+                <BarChart3 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="font-medium">Sales analytics</p>
+                  <p className="text-sm text-muted-foreground">Understand your numbers better</p>
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                <Target className="h-6 w-6 text-primary" />
-                <span className="text-lg font-bold">Competitor Analysis</span>
+              <div className="flex items-start gap-3">
+                <Target className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="font-medium">Competition research</p>
+                  <p className="text-sm text-muted-foreground">See what others are doing</p>
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                <Brain className="h-6 w-6 text-primary" />
-                <span className="text-lg font-bold">AI-Powered Insights</span>
+              <div className="flex items-start gap-3">
+                <Brain className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="font-medium">Smart recommendations</p>
+                  <p className="text-sm text-muted-foreground">Actions to improve performance</p>
+                </div>
               </div>
             </div>
             <Button 
-              className="w-full text-lg py-6 font-black" 
+              className="w-full" 
               size="lg"
               onClick={(e) => {
                 e.stopPropagation();
                 navigate('/startup');
               }}
             >
-              Analyze Your Business
+              Analyze My Business
             </Button>
           </CardContent>
         </Card>

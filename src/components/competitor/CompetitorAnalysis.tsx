@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Search, Shield, DollarSign, Users, Star, TrendingUp, AlertTriangle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -26,20 +27,63 @@ interface CompetitorAnalysisProps {
   productType?: string;
 }
 
+// Product/Service categories
+const PRODUCT_CATEGORIES = [
+  "Coffee Shop / Cafe",
+  "Restaurant / Food Service",
+  "Online Store / E-commerce",
+  "SaaS / Software Platform",
+  "Mobile App",
+  "Consulting Services",
+  "Marketing Agency",
+  "Fitness Center / Gym",
+  "Beauty Salon / Spa",
+  "Handmade Products / Crafts",
+  "Fashion / Apparel",
+  "Real Estate Services",
+  "Educational Services",
+  "Healthcare Services",
+  "Professional Services",
+  "Custom (type your own)"
+];
+
+// Industry categories
+const INDUSTRY_OPTIONS = [
+  "Food & Beverage",
+  "Technology & Software",
+  "Retail & E-commerce",
+  "Healthcare & Wellness",
+  "Education & Training",
+  "Professional Services",
+  "Beauty & Personal Care",
+  "Fitness & Sports",
+  "Real Estate",
+  "Fashion & Apparel",
+  "Entertainment & Media",
+  "Home & Garden",
+  "Finance & Insurance",
+  "Travel & Tourism",
+  "Manufacturing",
+  "Not specified"
+];
+
 export const CompetitorAnalysis: React.FC<CompetitorAnalysisProps> = ({ 
   businessData, 
   productType 
 }) => {
   const [productName, setProductName] = useState('');
+  const [customProduct, setCustomProduct] = useState('');
   const [industry, setIndustry] = useState('');
   const [competitors, setCompetitors] = useState<Competitor[]>([]);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
   const handleAnalyzeCompetitors = async () => {
-    if (!productName.trim()) {
+    const finalProductName = productName === 'Custom (type your own)' ? customProduct : productName;
+    
+    if (!finalProductName.trim()) {
       toast({
-        title: "Please enter a product name",
+        title: "Please select a product/service",
         description: "We need to know what product or service to analyze.",
         variant: "destructive"
       });
@@ -55,7 +99,7 @@ export const CompetitorAnalysis: React.FC<CompetitorAnalysisProps> = ({
 
       const { data, error } = await supabase.functions.invoke('conversational-ai', {
         body: {
-          message: `Analyze competitors for: ${productName} in ${industry || 'general'} industry.
+          message: `Analyze competitors for: ${finalProductName} in ${industry || 'general'} industry.
           ${dataContext}
           
           Provide 4-5 main competitors with these details for each:
@@ -168,53 +212,77 @@ export const CompetitorAnalysis: React.FC<CompetitorAnalysisProps> = ({
 
   return (
     <div className="space-y-6">
-      <Card className="premium-card">
-        <CardHeader>
-          <div className="flex items-center gap-2">
+      <Card className="border-2">
+        <CardHeader className="space-y-3">
+          <div className="flex items-center gap-3">
             <Search className="h-6 w-6 text-primary" />
-            <CardTitle className="text-2xl">Competitor Analysis</CardTitle>
+            <CardTitle className="text-2xl font-semibold">Competitor Analysis</CardTitle>
           </div>
-          <CardDescription className="text-lg">
-            Understand your competitive landscape and identify opportunities to differentiate your business.
+          <CardDescription className="text-base leading-relaxed">
+            See who else is in your market and understand what makes them successful.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+        <CardContent className="space-y-5">
+          <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label className="text-sm font-bold mb-2 block">Product/Service Name</label>
-              <Input
-                placeholder="e.g., Coffee Shop, SaaS Platform, Handmade Jewelry"
-                value={productName}
-                onChange={(e) => setProductName(e.target.value)}
-                className="text-large"
-              />
+              <label className="text-sm font-medium mb-2 block text-foreground/80">
+                Your product or service
+              </label>
+              <Select value={productName} onValueChange={setProductName}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select what you're selling..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {PRODUCT_CATEGORIES.map((category) => (
+                    <SelectItem key={category} value={category}>
+                      {category}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {productName === 'Custom (type your own)' && (
+                <Input
+                  placeholder="Enter your product/service name"
+                  value={customProduct}
+                  onChange={(e) => setCustomProduct(e.target.value)}
+                  className="mt-2"
+                />
+              )}
             </div>
             <div>
-              <label className="text-sm font-bold mb-2 block">Industry (Optional)</label>
-              <Input
-                placeholder="e.g., Food & Beverage, Technology, Retail"
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value)}
-                className="text-large"
-              />
+              <label className="text-sm font-medium mb-2 block text-foreground/80">
+                Industry
+              </label>
+              <Select value={industry} onValueChange={setIndustry}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select your industry..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {INDUSTRY_OPTIONS.map((option) => (
+                    <SelectItem key={option} value={option}>
+                      {option}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           
           <Button 
             onClick={handleAnalyzeCompetitors} 
             disabled={loading}
-            className="w-full text-lg py-6"
+            className="w-full text-base py-5"
             size="lg"
           >
             {loading ? (
               <>
                 <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full mr-2" />
-                Analyzing Competitors...
+                Finding competitors...
               </>
             ) : (
               <>
                 <Search className="h-5 w-5 mr-2" />
-                Analyze Competitors
+                Find Competitors
               </>
             )}
           </Button>
@@ -222,37 +290,37 @@ export const CompetitorAnalysis: React.FC<CompetitorAnalysisProps> = ({
       </Card>
 
       {competitors.length > 0 && (
-        <div className="space-y-4">
-          <h2 className="text-2xl font-bold flex items-center gap-2">
+        <div className="space-y-5">
+          <h2 className="text-2xl font-semibold flex items-center gap-2">
             <TrendingUp className="h-6 w-6 text-primary" />
-            Competitive Landscape for {productName}
+            {productName === 'Custom (type your own)' ? `Competitors for ${customProduct}` : `Who competes with ${productName}`}
           </h2>
           
-          <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-1 lg:grid-cols-2">
             {competitors.map((competitor, index) => {
               const ThreatIcon = getThreatIcon(competitor.threat_level);
               return (
-                <Card key={index} className="premium-card hover-lift">
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <CardTitle className="text-xl">{competitor.name}</CardTitle>
-                        <div className="flex items-center gap-2 mt-1">
-                          <Badge variant="outline" className="text-xs">
+                <Card key={index} className="border-2 hover:shadow-md transition-shadow">
+                  <CardHeader className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1">
+                        <CardTitle className="text-lg font-semibold">{competitor.name}</CardTitle>
+                        <div className="flex items-center gap-2 mt-1.5">
+                          <Badge variant="outline" className="text-xs font-normal">
                             {competitor.market_position}
                           </Badge>
                           <div className="flex items-center gap-1">
-                            <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                            <span className="text-xs font-bold">{competitor.customer_rating}</span>
+                            <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
+                            <span className="text-xs font-medium">{competitor.customer_rating}/5</span>
                           </div>
                         </div>
                       </div>
-                      <Badge className={getThreatColor(competitor.threat_level)}>
-                        <ThreatIcon className="h-3 w-3 mr-1" />
-                        {competitor.threat_level} threat
+                      <Badge variant="secondary" className={`${getThreatColor(competitor.threat_level)} text-xs flex items-center gap-1`}>
+                        <ThreatIcon className="h-3 w-3" />
+                        {competitor.threat_level}
                       </Badge>
                     </div>
-                    <CardDescription className="text-base">
+                    <CardDescription className="text-sm leading-relaxed">
                       {competitor.description}
                     </CardDescription>
                   </CardHeader>
